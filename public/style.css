@@ -37,6 +37,7 @@ input[type=text], input[type=date] { width: 100%; font: inherit; font-size: 14px
 textarea:focus-visible, select:focus-visible, input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--body); outline-offset: 2px; }
 .body > section > .text-link:focus-visible, .nav-link:focus-visible { outline-color: var(--cream); }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; }
+.field.wide { grid-column: 1 / -1; }
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { min-height: 44px; padding: 0 14px; border: 0.5px solid var(--line); border-radius: 12px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer; }

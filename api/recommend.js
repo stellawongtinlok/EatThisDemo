@@ -3,7 +3,7 @@
 // Returns up to three restaurants in shuffled order.
 const crypto = require('crypto');
 const { interpret } = require('../lib/interpret');
-const { rank } = require('../lib/rank');
+const { rank, MAX_KM, DRIVE_KM } = require('../lib/rank');
 const memory = require('../lib/memory');
 const sample = require('../lib/sources/sample');
 const google = require('../lib/sources/google');
@@ -30,6 +30,7 @@ module.exports = async (req, res) => {
   const placeText = String(b.place_text || '').slice(0, 80).trim();
   let placeName = null;
   const party = Math.min(20, Math.max(1, Number(b.party) || 2));
+  const travel = b.travel === 'drive' ? 'drive' : 'walk';
   if (!ask) return res.status(400).json({ error: 'Tell us what you are in the mood for.' });
   if (!(day >= 0 && day <= 6) || !(minutes >= 0 && minutes < 1440)) return res.status(400).json({ error: 'Pick a day and time.' });
   // A typed place is looked up first.
@@ -55,6 +56,8 @@ module.exports = async (req, res) => {
   }
   const visitor = String(b.visitor || '').slice(0, 64) || null;
   // Live data first. If Google is unavailable, over its daily limit or finds nothing, use the sample set.
+  // How far to look: a distance stated in the request wins; otherwise it follows walking or driving.
+  q.reachKm = q.radiusKm || (travel === 'drive' ? DRIVE_KM : MAX_KM);
   let source = sample;
   const live = async () => {
     if (!google.available()) return null;
@@ -67,7 +70,7 @@ module.exports = async (req, res) => {
   else candidates = await sample.getCandidates({ lat, lon });
   const picks = remembered.picks;
   model.memory = remembered.status;
-  const ranked = rank(candidates, { ...q, day, minutes, origin: { lat, lon }, picks });
+  const ranked = rank(candidates, { ...q, travel, day, minutes, origin: { lat, lon }, picks });
 
   // The facts each reason may draw on. Reasons are written by a second, later
   // request (api/reasons.js) so the cards can be shown without waiting for them.
@@ -112,7 +115,9 @@ module.exports = async (req, res) => {
   const notes = [];
   if (results.length === 0) notes.push('Nothing open and close enough for that time. Try another area, time or a wider distance.');
   else if (results.length < 3) notes.push(`Only ${results.length} fit. We would rather show fewer than pad the list.`);
-  if (ranked.cuisineMissing && results.length) notes.push(`No ${q.cuisines.join(' or ')} places are open and close by for that time. These are the nearest alternatives.`);
+  if (ranked.cuisineMissing && results.length) notes.push(travel === 'walk' && !q.radiusKm
+    ? `No ${q.cuisines.join(' or ')} places within walking distance are open at that time. Change Getting there to Driving or transit to look further. These are the nearest alternatives.`
+    : `No ${q.cuisines.join(' or ')} places in range are open at that time. These are the nearest alternatives.`);
   if (source.name === 'sample' && google.available()) notes.push('Live search is not answering right now, so these come from our small backup list of 35 restaurants. Try again in a moment for the full choice.');
   if ((q.cannot || []).length && results.length) notes.push(`We can't check ${q.cannot.join(' or ')}, so call ahead.`);
   const message = notes.length ? notes.join(' ') : null;

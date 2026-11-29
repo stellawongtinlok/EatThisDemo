@@ -96,6 +96,11 @@ const place = (id, name, lat, lon, periods, extra = {}) => ({
   const both = { ...lab('k-j', 'Korean restaurant', 42.3612), types: 'korean restaurant japanese restaurant' };
   const mixed = rank([both], { ...jq, picks: {} }).top[0];
   assert.ok(mixed && !mixed.why.some((w) => /as asked/.test(w)));
+  // Driving reaches further than walking, and shows miles instead of a walking time.
+  const farSushi = lab('far-sushi', 'Sushi restaurant', 42.3612 + 0.04);
+  assert.equal(rank([farSushi], { ...jq, picks: {} }).top.length, 0, 'about 4.4 km away is too far to walk');
+  const driven = rank([farSushi], { ...jq, travel: 'drive', reachKm: 8, picks: {} }).top;
+  assert.equal(driven.length, 1); assert.ok(/miles$/.test(driven[0].distanceText));
   // Nothing of the cuisine at all: alternatives are shown and flagged.
   const none = rank([lab('pizza', 'Pizza restaurant', 42.3612)], { ...jq, picks: {} });
   assert.equal(none.cuisineMissing, true); assert.equal(none.top.length, 1);

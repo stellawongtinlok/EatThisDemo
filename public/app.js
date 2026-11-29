@@ -180,13 +180,13 @@
     }).then((r) => r.json()).catch(() => ({ saved: false }));
   }
 
-  // The one optional question: asked once per browser, after the second pick.
+  // The one optional question: asked once per browser, after the first pick.
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } } };
   let fbAnswer = null;
   function maybeAskFeedback() {
     const picks = Number(store.get('eatthis_picks') || 0) + 1;
     store.set('eatthis_picks', String(picks));
-    const due = picks >= 2 && !store.get('eatthis_feedback');
+    const due = picks >= 1 && !store.get('eatthis_feedback');
     $('feedbackCard').hidden = !due;
   }
   function closeFeedback(text) {
@@ -226,7 +226,7 @@
       const party = Number($('party').value);
       const resp = await fetch('/api/recommend', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ask, day: when.day, minutes: when.minutes, lat: place.lat, lon: place.lon, place_text: place.place_text, area: place.area, party, visitor: VISITOR }),
+        body: JSON.stringify({ ask, day: when.day, minutes: when.minutes, lat: place.lat, lon: place.lon, place_text: place.place_text, area: place.area, party, travel: $('travel').value, visitor: VISITOR }),
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || 'Something went wrong. Try again.');
