@@ -6,6 +6,7 @@ const { interpret } = require('../lib/interpret');
 const { rank } = require('../lib/rank');
 const memory = require('../lib/memory');
 const source = require('../lib/sources/sample');
+const llm = require('../lib/llm');
 
 function shuffle(list) {
   const a = list.slice();
@@ -30,16 +31,35 @@ module.exports = async (req, res) => {
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return res.status(400).json({ error: 'Pick where to search.' });
 
   const started = Date.now();
-  const q = interpret(ask, party);
+  // Read the request with the language model; fall back to keywords if it is unavailable.
+  const model = { used: llm.available() ? llm.MODEL : null, interpret: 'off', reasons: 'off' };
+  let q = interpret(ask, party);
+  if (llm.available()) {
+    try { q = await llm.interpret(ask, party); model.interpret = 'ok'; }
+    catch (e) { model.interpret = `fallback (${e.message})`; }
+  }
   const picks = await memory.picksForTags(q.tags);
   const candidates = await source.getCandidates({ lat, lon });
   const ranked = rank(candidates, { ...q, day, minutes, origin: { lat, lon }, picks });
+
+  // Ask the model for one reason per chosen restaurant, from that restaurant's facts only.
+  let written = ranked.top.map(() => null);
+  if (llm.available() && ranked.top.length) {
+    try {
+      written = await llm.reasons(ask, ranked.top.map((x) => ({
+        facts: [`Food: ${x.r.cuisine}`, `About: ${x.r.description}`, `Prices: ${x.priceText}`, x.why.length ? `Matches: ${x.why.join('; ')}` : null].filter(Boolean).join('\n'),
+      })));
+      model.reasons = written.every(Boolean) ? 'ok' : 'partial';
+    } catch (e) { model.reasons = `fallback (${e.message})`; }
+  }
+  ranked.top.forEach((x, i) => { x.reason = written[i]; });
 
   const results = shuffle(ranked.top).map((x) => ({
     id: x.r.id,
     name: x.r.name,
     cuisine: x.r.cuisine,
     description: x.r.description,
+    reason: x.reason || null,
     why: x.why,
     walk_min: x.walk,
     price_text: x.priceText,
@@ -59,7 +79,8 @@ module.exports = async (req, res) => {
     request_id: crypto.randomUUID(),
     source: source.name,
     source_note: source.note,
-    interpreted: { cuisines: q.cuisines, tags: q.tags, budget: q.budget, method: q.method },
+    interpreted: { cuisines: q.cuisines, tags: q.tags, budget: q.budget, keywords: q.keywords, method: q.method },
+    model,
     results,
     shown: results.map((r) => r.id),
     counts: { considered: candidates.length, eligible: ranked.eligibleCount, dropped: ranked.dropped },

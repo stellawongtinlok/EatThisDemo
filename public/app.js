@@ -89,8 +89,8 @@
     const info = el('div', 'info');
     const h = el('h2', 'name');
     if (r.website) { const link = el('a', null, r.name); link.href = r.website; link.target = '_blank'; link.rel = 'noopener'; h.appendChild(link); } else h.textContent = r.name;
-    info.append(h, el('div', 'cuisine', r.cuisine), el('div', 'meta', `${r.walk_min} min walk · ${r.price_text}`), el('div', 'open', r.open_text), el('p', 'desc', r.description));
-    if (r.why.length) info.appendChild(el('p', 'why', r.why.join(' · ')));
+    info.append(h, el('div', 'cuisine', r.cuisine), el('div', 'meta', `${r.walk_min} min walk · ${r.price_text}`), el('div', 'open', r.open_text), el('p', 'desc', r.reason || r.description));
+    if (!r.reason && r.why.length) info.appendChild(el('p', 'why', r.why.join(' · ')));
     top.append(ph, info);
     const foot = el('div', 'option-foot');
     const n = r.picked_by;
@@ -107,7 +107,8 @@
     $('navSub').textContent = `${last.when.text} · ${last.place.label} · ${last.party === 1 ? 'just you' : `${last.party} people`}`;
     $('notice').hidden = !data.message; $('notice').textContent = data.message || '';
     $('cards').replaceChildren(...data.results.map(card));
-    $('sourceNote').textContent = data.source === 'sample' ? 'Sample mode: 35 restaurants, details read from their own websites on 28 Nov 2026. Confirm hours before you go.' : 'Hours and photos from Google Maps.';
+    const reader = data.interpreted.method === 'model' ? 'Your ask was read by a language model.' : 'Your ask was read by keyword matching.';
+    $('sourceNote').textContent = (data.source === 'sample' ? 'Sample mode: 35 restaurants, details read from their own websites on 28 Nov 2026. Confirm hours before you go. ' : 'Hours and photos from Google Maps. ') + reader;
     show('viewResults');
   }
 

@@ -2,18 +2,19 @@
 
 Say what you are in the mood for and get three places to eat that are open and close by. Built for MIT Sloan 15.071 "The AI Edge", Project 2.
 
-**Status (28 Nov 2026):** first working version. It runs on a sample of 35 Boston-area restaurants. The language model, live restaurant data and the shared choice memory are not connected yet; the places where they plug in are marked below.
+**Status (28 Nov 2026):** working on a sample of 35 Boston-area restaurants, with a hosted open-weight language model reading requests and writing reasons. Live restaurant data and the shared choice memory are not connected yet; the places where they plug in are marked below.
 
 ## How it works
 
 1. **Ask.** The user types a request and sets when, where and how many people.
-2. **Read the request** (`lib/interpret.js`). The request becomes a few tags: cuisines, occasion, budget. Today this is keyword matching. A hosted open-weight language model will replace it and return the same shape.
+2. **Read the request** (`lib/llm.js`, with `lib/interpret.js` as the fallback). A hosted open-weight model (`openai/gpt-oss-20b` on Groq by default) turns the request into tags: cuisines, occasion, budget, named dishes. Its output is constrained to a fixed schema. If the model is slow or unavailable, keyword matching does the same job.
 3. **Get candidates** (`lib/sources/`). Today: `sample.js`, a fixed file. Planned: a live source that returns the same shape.
 4. **Filter and rank in code** (`lib/rank.js`). Places that are closed at the requested time, about to close, or more than about 2 miles away are removed. The rest are scored on fit and distance, plus a small capped boost for restaurants that earlier users picked for similar requests (`lib/memory.js`, not yet connected to storage).
-5. **Show three, in shuffled order**, with "None of these" as an option. Shuffling stops position on screen from biasing which one gets picked.
-6. **Record the pick** (`api/choose.js`): the request text, its tags, the three restaurants shown and their order, and the choice. No name and no precise location.
+5. **Write the reasons** (`lib/llm.js`). The model gets only the facts of the three restaurants already chosen and writes one line each. A reason is discarded if it contains any number that is not in that restaurant's facts, and the card then shows the plain description instead.
+6. **Show three, in shuffled order**, with "None of these" as an option. Shuffling stops position on screen from biasing which one gets picked.
+7. **Record the pick** (`api/choose.js`): the request text, its tags, the three restaurants shown and their order, and the choice. No name and no precise location.
 
-The language model reads requests and, later, writes the one-line reasons. It does not decide which restaurants are shown and it is not the source of any fact on a card.
+The language model reads requests and writes the one-line reasons. It does not decide which restaurants are shown and it is not the source of any fact on a card.
 
 ## Layout
 
@@ -34,7 +35,7 @@ npm test                   # checks for hours, ranking and the endpoints
 node test/dev-server.js    # then open http://localhost:3000
 ```
 
-On Vercel, import the repository with the "Other" preset and no build command. Vercel serves `public/` and turns each file in `api/` into an endpoint.
+On Vercel, import the repository with the "Other" preset and no build command. Vercel serves `public/` and turns each file in `api/` into an endpoint. Set `GROQ_API_KEY` as an environment variable to switch the language model on; `GROQ_MODEL` optionally picks a different model. Without a key the app still runs, on keyword matching.
 
 ## Sample data
 

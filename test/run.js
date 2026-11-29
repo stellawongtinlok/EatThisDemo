@@ -72,4 +72,43 @@ function call(handler, body, method = 'POST') {
     console.log(`\n"${ask}" -> tags ${JSON.stringify(r.body.interpreted)} eligible ${r.body.counts.eligible} dropped ${JSON.stringify(r.body.counts.dropped)}`);
     for (const x of r.body.results) console.log(`  ${x.name} | ${x.cuisine} | ${x.walk_min} min | ${x.price_text} | ${x.open_text} | ${x.why.join('; ')}`);
   }
+  await modelChecks();
 })().catch((e) => { console.error(e); process.exit(1); });
+
+// Language model path, with the network call replaced by canned replies.
+async function modelChecks() {
+  const llm = require('../lib/llm');
+  assert.equal(llm.numbersOk('Mains from $15.', 'Prices: Mains $12 to $20'), false, 'a number not in the facts is refused');
+  assert.equal(llm.numbersOk('Mains from $2.', 'Prices: Mains $12 to $20'), false, 'part of a number does not count');
+  assert.equal(llm.numbersOk('Mains from $12.', 'Prices: Mains $12 to $20'), true);
+
+  process.env.GROQ_API_KEY = 'test';
+  const realFetch = global.fetch;
+  const reply = (obj) => ({ ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(obj) } }] }) });
+  const body = { ask: 'pad thai, cheap', day: 3, minutes: 19 * 60, lat: 42.3609, lon: -71.0842, party: 2 };
+
+  global.fetch = async (url, opts) => {
+    const sent = JSON.parse(opts.body);
+    if (sent.response_format.json_schema.name === 'request_tags') return reply({ cuisines: ['Thai', 'Martian'], tags: ['quick'], budget: 'low', keywords: ['Curry'] });
+    const n = (sent.messages[1].content.match(/Restaurant \d+/g) || []).length;
+    return reply({ reasons: Array.from({ length: n }, (_, i) => ({ n: i + 1, reason: i === 0 ? 'Costs $3 and seats 500.' : 'Thai, cooked to order.' })) });
+  };
+  let r = await call(recommend, body);
+  assert.equal(r.body.interpreted.method, 'model');
+  assert.deepEqual(r.body.interpreted.cuisines, ['Thai'], 'cuisines outside the list are dropped');
+  assert.equal(r.body.results.filter((x) => x.reason === null).length, 1, 'the reason with invented numbers is discarded');
+  assert.equal(r.body.model.reasons, 'partial');
+
+  global.fetch = async () => ({ ok: false, status: 429, json: async () => ({}) });
+  r = await call(recommend, body);
+  assert.equal(r.code, 200, 'a model failure never fails the search');
+  assert.equal(r.body.interpreted.method, 'keywords');
+  assert.ok(r.body.results.length > 0);
+
+  global.fetch = () => new Promise((_, rej) => setTimeout(() => { const e = new Error('aborted'); e.name = 'AbortError'; rej(e); }, 20));
+  r = await call(recommend, body);
+  assert.equal(r.body.model.interpret, 'fallback (timeout)');
+
+  global.fetch = realFetch; delete process.env.GROQ_API_KEY;
+  console.log('\nLanguage model checks passed.');
+}
