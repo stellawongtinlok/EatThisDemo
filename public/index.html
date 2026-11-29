@@ -33,6 +33,7 @@
           <div class="field">
             <label class="label small" for="day">When</label>
             <select id="day"></select>
+            <input id="dateInput" type="date" aria-label="Pick a date" hidden>
           </div>
           <div class="field">
             <label class="label small" for="time">At</label>
@@ -49,10 +50,10 @@
           </div>
         </div>
         <div class="chips" aria-label="Shortcuts">
-          <button type="button" class="chip" data-ask="A quick lunch, nothing fancy">Quick lunch</button>
-          <button type="button" class="chip" data-ask="Date night, somewhere a bit special">Date night</button>
-          <button type="button" class="chip" data-ask="Dinner for a group, food to share">Group dinner</button>
-          <button type="button" class="chip" data-ask="A late night bite and a drink">Late night</button>
+          <button type="button" class="chip" data-ask="a quick lunch">Quick lunch</button>
+          <button type="button" class="chip" data-ask="date night, somewhere a bit special">Date night</button>
+          <button type="button" class="chip" data-ask="for a group, food to share">Group dinner</button>
+          <button type="button" class="chip" data-ask="a late night bite">Late night</button>
         </div>
         <button type="submit" class="primary" id="go">Find three places</button>
         <p class="error" id="askError" role="alert" hidden></p>

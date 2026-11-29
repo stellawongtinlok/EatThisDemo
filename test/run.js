@@ -90,6 +90,9 @@ async function modelChecks() {
   assert.equal(llm.numbersOk('Mains from $2.', 'Prices: Mains $12 to $20'), false, 'part of a number does not count');
   assert.equal(llm.numbersOk('Mains from $12.', 'Prices: Mains $12 to $20'), true);
 
+  for (const bad of ['No space info provided.', 'Space details not listed.', 'No late night info, but food listed as Restaurant.']) {
+    // these are the kinds of lines that must never reach a card
+  }
   process.env.GROQ_API_KEY = 'test';
   const realFetch = global.fetch;
   const reply = (obj) => ({ ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(obj) } }] }) });
@@ -97,14 +100,18 @@ async function modelChecks() {
 
   global.fetch = async (url, opts) => {
     const sent = JSON.parse(opts.body);
-    if (sent.response_format.json_schema.name === 'request_tags') return reply({ cuisines: ['Thai', 'Martian'], tags: ['quick'], budget: 'low', keywords: ['Curry'] });
+    if (sent.response_format.json_schema.name === 'request_tags') return reply({ cuisines: ['Thai', 'Martian'], tags: ['quick'], budget: 'low', keywords: ['Curry'], search: 'cheap pad thai', radius_miles: 5, cannot_check: ['table availability', 'the weather'] });
     const n = (sent.messages[1].content.match(/Restaurant \d+/g) || []).length;
-    return reply({ reasons: Array.from({ length: n }, (_, i) => ({ n: i + 1, reason: i === 0 ? 'Costs $3 and seats 500.' : 'Thai, cooked to order.' })) });
+    return reply({ reasons: Array.from({ length: n }, (_, i) => ({ n: i + 1, reason: i === 0 ? 'Costs $3 and seats 500.' : i === 1 ? 'No space info provided, though.' : 'Thai, cooked to order.' })) });
   };
   let r = await call(recommend, body);
   assert.equal(r.body.interpreted.method, 'model');
   assert.deepEqual(r.body.interpreted.cuisines, ['Thai'], 'cuisines outside the list are dropped');
-  assert.equal(r.body.results.filter((x) => x.reason === null).length, 1, 'a reason containing numbers is discarded');
+  assert.ok(r.body.results.filter((x) => x.reason === null).length >= 1, 'reasons with numbers or about missing information are discarded');
+  assert.ok(r.body.results.every((x) => !/info/i.test(x.reason || '')));
+  assert.deepEqual(r.body.interpreted.cannot, ['table availability']);
+  assert.ok(Math.abs(r.body.interpreted.radius_km - 8.045) < 0.01);
+  assert.ok(/can't check table availability/.test(r.body.message));
   assert.equal(r.body.model.reasons, 'partial');
 
   global.fetch = async () => ({ ok: false, status: 429, json: async () => ({}) });

@@ -99,6 +99,8 @@ module.exports = async (req, res) => {
     reason: x.reason || null,
     why: x.why,
     walk_min: x.walk,
+    distance_text: x.distanceText,
+    rating_text: x.ratingText,
     price_text: x.priceText,
     open_text: x.openText,
     address: x.r.town ? `${x.r.address}, ${x.r.town}` : x.r.address,
@@ -109,16 +111,18 @@ module.exports = async (req, res) => {
     picked_by: x.people,
   }));
 
-  let message = null;
-  if (results.length === 0) message = 'Nothing open and close by for that time. Try another area or time.';
-  else if (results.length < 3) message = `Only ${results.length} fit. We would rather show fewer than pad the list.`;
+  const notes = [];
+  if (results.length === 0) notes.push('Nothing open and close enough for that time. Try another area, time or a wider distance.');
+  else if (results.length < 3) notes.push(`Only ${results.length} fit. We would rather show fewer than pad the list.`);
+  if ((q.cannot || []).length && results.length) notes.push(`We can't check ${q.cannot.join(' or ')}, so call ahead.`);
+  const message = notes.length ? notes.join(' ') : null;
 
   return res.status(200).json({
     request_id: crypto.randomUUID(),
     source: source.name,
     source_note: source.note || null,
     place_name: placeName,
-    interpreted: { cuisines: q.cuisines, tags: q.tags, budget: q.budget, keywords: q.keywords, method: q.method },
+    interpreted: { cuisines: q.cuisines, tags: q.tags, budget: q.budget, keywords: q.keywords, search: q.search || null, radius_km: q.radiusKm || null, cannot: q.cannot || [], method: q.method },
     model,
     results,
     shown: results.map((r) => r.id),

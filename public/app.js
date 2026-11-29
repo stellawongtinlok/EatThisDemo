@@ -44,6 +44,8 @@
       const d = (now.day + i) % 7;
       $('day').appendChild(option(String(i), i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : DAY_NAMES[d]));
     }
+    $('day').appendChild(option('date', 'Pick a date…'));
+    $('dateInput').min = new Date().toISOString().slice(0, 10);
     $('time').appendChild(option('now', 'Now'));
     for (let m = 7 * 60; m <= 23 * 60 + 30; m += 30) $('time').appendChild(option(String(m), clock(m)));
     $('time').value = now.minutes < 18 * 60 + 30 ? String(19 * 60) : 'now';
@@ -61,8 +63,17 @@
 
   function whenChosen() {
     const now = bostonNow();
-    const offset = Number($('day').value);
     const t = $('time').value;
+    if ($('day').value === 'date') {
+      const picked = $('dateInput').value; // yyyy-mm-dd
+      if (!picked) throw new Error('Pick a date under When.');
+      const d = new Date(`${picked}T12:00:00Z`);
+      const day = (d.getUTCDay() + 6) % 7;
+      const minutes = t === 'now' ? 19 * 60 : Number(t);
+      const label = d.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+      return { day, minutes, text: `${label}, ${clock(minutes)}`, later: true };
+    }
+    const offset = Number($('day').value);
     const minutes = t === 'now' ? now.minutes : Number(t);
     const day = (now.day + offset) % 7;
     const dayText = offset === 0 ? (t === 'now' ? 'Now' : minutes >= 17 * 60 ? 'Tonight' : 'Today') : offset === 1 ? 'Tomorrow' : DAY_NAMES[day];
@@ -74,13 +85,13 @@
     if (a.typed) {
       const text = $('placeText').value.trim();
       if (!text) return Promise.reject(new Error('Type a neighbourhood or landmark under Where.'));
-      return Promise.resolve({ place_text: text, area: text, label: `near ${text}` });
+      return Promise.resolve({ place_text: text, area: text, label: `near ${text}`, from: text });
     }
-    if (a.lat != null) return Promise.resolve({ lat: a.lat, lon: a.lon, area: a.name, label: `near ${a.name}` });
+    if (a.lat != null) return Promise.resolve({ lat: a.lat, lon: a.lon, area: a.name, label: `near ${a.name}`, from: a.name });
     return new Promise((resolve, reject) => {
       if (!navigator.geolocation) return reject(new Error('This browser cannot share a location. Pick an area instead.'));
       navigator.geolocation.getCurrentPosition(
-        (p) => resolve({ lat: p.coords.latitude, lon: p.coords.longitude, area: 'Near me', label: 'near you' }),
+        (p) => resolve({ lat: p.coords.latitude, lon: p.coords.longitude, area: 'Near me', label: 'near you', from: 'you' }),
         () => reject(new Error('Location is off. Pick an area under Where instead.')),
         { timeout: 8000, maximumAge: 300000 },
       );
@@ -105,7 +116,9 @@
     const info = el('div', 'info');
     const h = el('h2', 'name');
     if (r.website || r.maps_url) { const link = el('a', null, r.name); link.href = r.website || r.maps_url; link.target = '_blank'; link.rel = 'noopener'; h.appendChild(link); } else h.textContent = r.name;
-    info.append(h, el('div', 'cuisine', r.cuisine), el('div', 'meta', `${r.walk_min} min walk · ${r.price_text}`), el('div', 'open', r.open_text), el('p', 'desc', r.reason || r.description));
+    const where = `${r.distance_text || `${r.walk_min} min walk`} from ${last.place.from || 'there'}`;
+    info.append(h, el('div', 'cuisine', r.cuisine), el('div', 'meta', where), el('div', 'meta', [r.price_text, r.rating_text].filter(Boolean).join(' · ')), el('div', 'open', r.open_text), el('p', 'desc', r.reason || r.description));
+    const maps = el('a', 'maps', 'See it on Google Maps'); maps.href = r.maps_url; maps.target = '_blank'; maps.rel = 'noopener'; info.appendChild(maps);
     if (!r.reason && r.why.length) info.appendChild(el('p', 'why', r.why.join(' · ')));
     top.append(ph, info);
     const foot = el('div', 'option-foot');
@@ -121,7 +134,8 @@
   function renderResults(data) {
     $('quote').textContent = `"${last.ask}"`;
     $('navSub').textContent = `${last.when.text} · ${last.place.label} · ${last.party === 1 ? 'just you' : `${last.party} people`}`;
-    $('notice').hidden = !data.message; $('notice').textContent = data.message || '';
+    const notice = [data.message, last.when.later ? 'These are the usual weekly hours. Holidays and special closures are not covered, so confirm nearer the date.' : null].filter(Boolean).join(' ');
+    $('notice').hidden = !notice; $('notice').textContent = notice;
     $('cards').replaceChildren(...data.results.map(card));
     const reader = data.interpreted.method === 'model' ? 'Your ask was read by a language model.' : 'Your ask was read by keyword matching.';
     let note;
@@ -153,7 +167,7 @@
     const body = el('div', 'chosen-body');
     body.append(el('h1', 'chosen-name', `${r.name}. Good call.`), el('div', 'cuisine', r.cuisine));
     const row = (k, v) => { const d = el('div', 'row'); d.append(el('span', null, k), el('span', null, v)); return d; };
-    body.append(row('Where', r.address), row('When', r.open_text), row('Walk', `${r.walk_min} min`));
+    body.append(row('Where', r.address), row('When', r.open_text), row('How far', `${r.distance_text || `${r.walk_min} min walk`} from ${last.place.from || 'there'}`));
     const maps = el('a', 'primary', 'Open in Google Maps'); maps.href = r.maps_url; maps.target = '_blank'; maps.rel = 'noopener';
     body.appendChild(maps);
     c.append(hero, body);
@@ -176,7 +190,7 @@
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || 'Something went wrong. Try again.');
-      if (data.place_name) { place.label = `near ${data.place_name}`; place.area = data.place_name; }
+      if (data.place_name) { place.label = `near ${data.place_name}`; place.area = data.place_name; place.from = data.place_name; }
       last = { ask, when, place, party, data };
       renderResults(data);
     } catch (err) {
@@ -191,7 +205,14 @@
   fillControls();
   $('askForm').addEventListener('submit', submit);
   $('where').addEventListener('change', () => { const typed = Boolean(AREAS[Number($('where').value)].typed); $('placeText').hidden = !typed; if (typed) $('placeText').focus(); });
-  document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => { $('ask').value = c.dataset.ask; $('ask').focus(); }));
+  document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
+    const typed = $('ask').value.trim();
+    const extra = c.dataset.ask;
+    if (!typed) $('ask').value = extra.charAt(0).toUpperCase() + extra.slice(1);
+    else if (!typed.toLowerCase().includes(extra)) $('ask').value = `${typed.replace(/[,.\s]+$/, '')}, ${extra}`;
+    $('ask').focus();
+  }));
+  $('day').addEventListener('change', () => { const pick = $('day').value === 'date'; $('dateInput').hidden = !pick; if (pick) $('dateInput').focus(); });
   $('navBack').addEventListener('click', reset);
   $('again').addEventListener('click', () => { $('ask').value = ''; reset(); });
   $('none').addEventListener('click', () => { if (last) record('none'); reset(); });

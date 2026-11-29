@@ -66,5 +66,20 @@ const place = (id, name, lat, lon, periods, extra = {}) => ({
   global.fetch = async () => ({ ok: true, status: 200, json: async () => ({ places: [] }) });
   out = await call(recommend, { ...body, lat: undefined, lon: undefined, place_text: 'Nowhereville' });
   assert.equal(out.code, 400); assert.ok(out.body.error.includes('Nowhereville'));
+  // A request's own wording and distance drive the Google search.
+  assert.equal(google.queryText({ search: 'Michelin star fine dining', cuisines: [], keywords: [] }), 'Michelin star fine dining');
+  assert.equal(google.queryText({ search: 'cheap pad thai', cuisines: ['Thai'], keywords: [] }), 'cheap pad thai restaurant');
+  const g = google.toRestaurant({ id: 'x', displayName: { text: 'Wonder' }, primaryTypeDisplayName: { text: 'Restaurant' }, types: ['american_restaurant', 'restaurant'], location: { latitude: 1, longitude: 1 } });
+  assert.equal(g.cuisine, 'American'); assert.equal(g.description, 'American restaurant.');
+  const plain = google.toRestaurant({ id: 'y', displayName: { text: 'Plain' }, primaryTypeDisplayName: { text: 'Restaurant' }, types: ['restaurant'], location: { latitude: 1, longitude: 1 } });
+  assert.ok(!/Restaurant restaurant/.test(plain.description));
+
+  // Asked to go further: a place 5 km away is allowed and shown in miles; the better rated place wins a quality request.
+  const { rank } = require('../lib/rank');
+  const mk = (id, lat, rating) => ({ ...google.toRestaurant(place(id, id, lat, -71.0842, open)), rating, rating_count: 500, relevance: 0.5 });
+  const ranked = rank([mk('ok', 42.3650, 4.1), mk('great', 42.4050, 4.8)], { cuisines: [], tags: ['special'], budget: 'high', keywords: [], radiusKm: 8, day: 3, minutes: 19 * 60, origin: { lat: 42.3609, lon: -71.0842 }, picks: {} });
+  assert.equal(ranked.top[0].r.id, 'great');
+  assert.ok(/miles$/.test(ranked.top[0].distanceText));
+  assert.equal(rank([mk('great', 42.4050, 4.8)], { cuisines: [], tags: [], budget: null, keywords: [], day: 3, minutes: 19 * 60, origin: { lat: 42.3609, lon: -71.0842 }, picks: {} }).top.length, 0, 'without a stated distance the usual reach applies');
   console.log('Google checks passed.');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -32,8 +32,8 @@ body { background: var(--nav); font-family: Raleway, system-ui, sans-serif; colo
 .label.small { font-size: 10px; letter-spacing: 0.14em; }
 textarea, select { width: 100%; font: inherit; color: var(--ink); border: 0.5px solid var(--line); border-radius: 12px; }
 textarea { padding: 12px 14px; background: var(--illus); font-size: 16px; line-height: 1.4; resize: none; }
-select, input[type=text] { min-height: 44px; padding: 0 8px; background: #FFFFFF; font-size: 14px; font-weight: 500; }
-input[type=text] { width: 100%; font: inherit; font-size: 14px; color: var(--ink); border: 0.5px solid var(--line); border-radius: 12px; padding: 0 10px; }
+select, input[type=text], input[type=date] { min-height: 44px; padding: 0 8px; background: #FFFFFF; font-size: 14px; font-weight: 500; }
+input[type=text], input[type=date] { width: 100%; font: inherit; font-size: 14px; color: var(--ink); border: 0.5px solid var(--line); border-radius: 12px; padding: 0 10px; }
 textarea:focus-visible, select:focus-visible, input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--body); outline-offset: 2px; }
 .body > section > .text-link:focus-visible, .nav-link:focus-visible { outline-color: var(--cream); }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; }
@@ -57,6 +57,7 @@ textarea:focus-visible, select:focus-visible, input:focus-visible, button:focus-
 .open { font-size: 12px; font-weight: 500; color: var(--body); }
 .desc { margin: 4px 0 0; font-size: 14px; line-height: 1.35; }
 .why { margin: 2px 0 0; font-size: 12px; color: var(--brown); }
+.maps { font-size: 12px; font-weight: 500; color: var(--brown); text-underline-offset: 2px; align-self: flex-start; padding: 4px 0; }
 .option-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-top: 0.5px solid var(--line); }
 .picked { font-size: 12px; color: var(--brown); }
 .pick { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--brown); color: var(--illus); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
