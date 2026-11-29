@@ -71,3 +71,13 @@ textarea:focus-visible, select:focus-visible, input:focus-visible, button:focus-
 .row span:first-child { color: var(--brown); }
 .row span:last-child { font-weight: 500; text-align: right; }
 .center { text-align: center; }
+
+.privacy { margin-top: 4px; font-size: 12px; line-height: 1.5; color: var(--cream); }
+.privacy summary { cursor: pointer; text-align: center; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: flex; align-items: center; justify-content: center; list-style: none; }
+.privacy summary::-webkit-details-marker { display: none; }
+.privacy summary:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+.privacy-body { padding: 12px 14px; border-radius: 12px; background: rgba(242, 232, 212, 0.1); border: 1px solid rgba(232, 216, 176, 0.25); }
+.privacy-body p { margin: 0 0 8px; }
+.privacy-body p:last-child { margin-bottom: 0; }
+.privacy-body a { color: var(--cream); }
+.privacy-body code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; word-break: break-all; }

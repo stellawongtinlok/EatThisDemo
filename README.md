@@ -51,6 +51,10 @@ Photos are served through `api/photo.js` so the key never reaches the browser, a
 
 The fallback sample (`data/restaurants.json`) is an independently curated set: locations from the Overture Maps catalogue under its licence, and short factual summaries, hours and prices written from each restaurant's own website. Checking a website does not make its text or photos ours; photos in the sample are each site's own preview image, loaded from that site.
 
+## Privacy
+
+Using the site is voluntary. When someone picks a restaurant or chooses none, one row is saved: their request text, the day, time, area and party size chosen, the three place IDs shown and their order, the choice, and a random code generated in their browser. No name, email address or exact location is saved; a position from "Near me" is used for that search only. Records are pseudonymous rather than anonymous, because the browser code links one browser's picks. Request text is sent to the language model provider and the search to Google. All records are deleted by 31 December 2026, and anyone can ask for theirs to be removed sooner by emailing stellaw@mit.edu with the browser code shown on the site. The picks table is not part of this repository.
+
 ## Limits
 
 - Opening hours and prices are whatever Google holds, which can be out of date, so the app tells users to check before going.

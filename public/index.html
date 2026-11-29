@@ -59,7 +59,19 @@
         <button type="submit" class="primary" id="go">Find three places</button>
         <p class="error" id="askError" role="alert" hidden></p>
       </form>
-      <p class="fine">We keep your ask and your pick, never your name. It makes the next suggestion better for everyone.</p>
+      <p class="fine">We save your ask and your pick with a random code for this browser, never your name. It helps the next person with a similar ask.</p>
+      <details class="privacy">
+        <summary>What we keep, and how to have it deleted</summary>
+        <div class="privacy-body">
+          <p><strong>This is a class project</strong> for MIT Sloan 15.071. Using it is voluntary.</p>
+          <p><strong>Saved when you pick, or choose none:</strong> what you typed, the day, time, area and number of people you chose, the three restaurants shown, which one you picked, and a random code that identifies this browser.</p>
+          <p><strong>Not saved:</strong> your name, email address or exact location. If you use Near me, your position is used for that one search and then discarded.</p>
+          <p><strong>Why:</strong> so that picks can help the next person with a similar ask, and to evaluate the project. Records are pseudonymous, not anonymous: the code links one browser's picks together, so please do not type personal details into your ask.</p>
+          <p><strong>Who else sees it:</strong> what you type is sent to a language model provider (Groq) to be read, and your search goes to Google to find restaurants.</p>
+          <p><strong>How long:</strong> all records are deleted by 31 December 2026.</p>
+          <p><strong>To delete yours sooner:</strong> email <a id="privacyMail" href="mailto:stellaw@mit.edu">stellaw@mit.edu</a> with this browser's code: <code id="visitorCode">not available</code></p>
+        </div>
+      </details>
     </section>
 
     <!-- Screen 2: three options -->

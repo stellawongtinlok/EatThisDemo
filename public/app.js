@@ -227,6 +227,10 @@
   function reset(retry) { $('navSub').textContent = 'Where to eat, sorted'; $('retryNote').hidden = !retry; show('viewAsk'); if (retry) $('ask').focus(); }
 
   fillControls();
+  if (VISITOR) {
+    $('visitorCode').textContent = VISITOR;
+    $('privacyMail').href = `mailto:stellaw@mit.edu?subject=${encodeURIComponent('Eat This: please delete my records')}&body=${encodeURIComponent(`My browser code is ${VISITOR}`)}`;
+  }
   $('askForm').addEventListener('submit', submit);
   $('where').addEventListener('change', () => { const typed = Boolean(AREAS[Number($('where').value)].typed); $('placeText').hidden = !typed; if (typed) $('placeText').focus(); });
   document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
