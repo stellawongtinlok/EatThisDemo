@@ -180,6 +180,21 @@
     }).then((r) => r.json()).catch(() => ({ saved: false }));
   }
 
+  // The one optional question: asked once per browser, after the second pick.
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } } };
+  let fbAnswer = null;
+  function maybeAskFeedback() {
+    const picks = Number(store.get('eatthis_picks') || 0) + 1;
+    store.set('eatthis_picks', String(picks));
+    const due = picks >= 2 && !store.get('eatthis_feedback');
+    $('feedbackCard').hidden = !due;
+  }
+  function closeFeedback(text) {
+    store.set('eatthis_feedback', 'done');
+    $('feedbackCard').hidden = true;
+    if (text) $('savedNote').textContent = text;
+  }
+
   function choose(r) {
     $('savedNote').textContent = 'Saving your pick…';
     record(r.id).then((out) => {
@@ -195,6 +210,7 @@
     const maps = el('a', 'primary', 'Open in Google Maps'); maps.href = r.maps_url; maps.target = '_blank'; maps.rel = 'noopener';
     body.appendChild(maps);
     c.append(hero, body);
+    maybeAskFeedback();
     show('viewChosen');
   }
 
@@ -233,7 +249,7 @@
   }
   $('askForm').addEventListener('submit', submit);
   $('where').addEventListener('change', () => { const typed = Boolean(AREAS[Number($('where').value)].typed); $('placeText').hidden = !typed; if (typed) $('placeText').focus(); });
-  document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
+  document.querySelectorAll('.chips .chip').forEach((c) => c.addEventListener('click', () => {
     const typed = $('ask').value.trim();
     const extra = c.dataset.ask;
     if (!typed) $('ask').value = extra.charAt(0).toUpperCase() + extra.slice(1);
@@ -242,6 +258,18 @@
   }));
   $('day').addEventListener('change', () => { const pick = $('day').value === 'date'; $('dateInput').hidden = !pick; if (pick) $('dateInput').focus(); });
   $('navBack').addEventListener('click', () => reset(false));
+  document.querySelectorAll('.chip.fb').forEach((b) => b.addEventListener('click', () => {
+    fbAnswer = b.dataset.answer;
+    document.querySelectorAll('.chip.fb').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    $('fbSend').disabled = false;
+  }));
+  $('feedbackCard').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!fbAnswer) return;
+    fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ visitor: VISITOR, answer: fbAnswer, comment: $('fbWhy').value }) }).catch(() => {});
+    closeFeedback('Thanks. That helps.');
+  });
+  $('fbSkip').addEventListener('click', () => closeFeedback(null));
   $('again').addEventListener('click', () => { $('ask').value = ''; reset(false); });
   $('none').addEventListener('click', () => { if (last) record('none'); reset(true); });
 })();

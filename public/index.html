@@ -64,7 +64,7 @@
         <summary>What we keep, and how to have it deleted</summary>
         <div class="privacy-body">
           <p><strong>This is a class project</strong> for MIT Sloan 15.071. Using it is voluntary.</p>
-          <p><strong>Saved when you pick, or choose none:</strong> what you typed, the day, time, area and number of people you chose, the three restaurants shown, which one you picked, and a random code that identifies this browser.</p>
+          <p><strong>Saved when you pick, or choose none:</strong> what you typed, the day, time, area and number of people you chose, the three restaurants shown, which one you picked, and a random code that identifies this browser. If you answer the one optional question, that answer is saved with the same code.</p>
           <p><strong>Not saved:</strong> your name, email address or exact location. If you use Near me, your position is used for that one search and then discarded.</p>
           <p><strong>Why:</strong> so that picks can help the next person with a similar ask, and to evaluate the project. Records are pseudonymous, not anonymous: the code links one browser's picks together, so please do not type personal details into your ask.</p>
           <p><strong>Who else sees it:</strong> what you type is sent to a language model provider (Groq) to be read, and your search goes to Google to find restaurants.</p>
@@ -89,6 +89,19 @@
       <div class="strip" id="strip">Tonight's sorted</div>
       <div class="card" id="chosenCard"></div>
       <p class="fine center" id="savedNote">Saving your pick…</p>
+      <form class="card pad" id="feedbackCard" hidden>
+        <div class="label">One quick question</div>
+        <p class="fb-q" id="fbQuestion">Would you use this instead of searching Google Maps?</p>
+        <div class="fb-row" role="group" aria-labelledby="fbQuestion">
+          <button type="button" class="chip fb" data-answer="yes" aria-pressed="false">Yes</button>
+          <button type="button" class="chip fb" data-answer="maybe" aria-pressed="false">Maybe</button>
+          <button type="button" class="chip fb" data-answer="no" aria-pressed="false">No</button>
+        </div>
+        <label class="label small" for="fbWhy">Why? (optional)</label>
+        <input id="fbWhy" type="text" maxlength="300" placeholder="One line is plenty">
+        <button type="submit" class="primary" id="fbSend" disabled>Send</button>
+        <button type="button" class="fb-skip" id="fbSkip">Skip</button>
+      </form>
       <button type="button" class="text-link" id="again">Ask again</button>
     </section>
   </main>

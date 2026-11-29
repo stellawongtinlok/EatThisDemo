@@ -81,3 +81,8 @@ textarea:focus-visible, select:focus-visible, input:focus-visible, button:focus-
 .privacy-body p:last-child { margin-bottom: 0; }
 .privacy-body a { color: var(--cream); }
 .privacy-body code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; word-break: break-all; }
+
+.fb-q { margin: 0; font-size: 16px; line-height: 1.35; }
+.fb-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.chip.fb[aria-pressed="true"] { background: var(--brown); color: var(--illus); border-color: var(--brown); }
+.fb-skip { background: none; border: 0; font: inherit; font-size: 13px; font-weight: 500; color: var(--brown); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; cursor: pointer; }

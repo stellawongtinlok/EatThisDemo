@@ -24,3 +24,14 @@ create table if not exists public.picks (
 alter table public.picks enable row level security;
 
 create index if not exists picks_tags_idx on public.picks using gin (tags);
+
+-- Optional one-question feedback, one answer per browser.
+create table if not exists public.feedback (
+  id          bigint generated always as identity primary key,
+  created_at  timestamptz not null default now(),
+  visitor     text,
+  answer      text not null,
+  comment     text
+);
+
+alter table public.feedback enable row level security;
