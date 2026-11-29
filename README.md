@@ -41,9 +41,15 @@ On Vercel, import the repository with the "Other" preset and no build command. V
 
 `data/restaurants.json` holds 35 restaurants. Locations come from the Overture Maps places catalogue. Descriptions, hours and prices were read from each restaurant's own website on 28 November 2026 by AI assistants and have not been confirmed by a person, so the app tells users to confirm hours before going. Photos are each site's own preview image, loaded from that site and linked back to it.
 
-## Google data
+## Google data and an open permission question
 
-Google facts are used to answer the current search and are not stored. The only thing kept from Google is the place ID of a restaurant someone picked, alongside that person's own request text. No model is trained or fine-tuned on any of it. We read Google's terms as allowing this use but have not confirmed it with Google; a commercial version would need that confirmation or a licensed data source. Photos are served through `api/photo.js` so the key never reaches the browser, and photographer credits are shown under the results. Daily quotas on the key (200 searches, 600 photos) cap usage.
+The prototype generates its one-line reasons from Google Places facts. We have not confirmed that this use is permitted under Google's restriction on creating content from Maps content (Google Maps Platform terms, section 3.2.3(c)); Google grants an explicit exception for a different product, its grounding service, and not for the Places API used here. Keeping model-written reasons is a deliberate choice for this class prototype, made knowing this. Resolving the permission question, or replacing the generated reasons with fixed factual wording, is a prerequisite for any production deployment.
+
+What is kept: the place IDs of the three restaurants shown and of the one picked, alongside the user's own request text and choice. Google's descriptions, hours, prices, ratings and photos are fetched for each search and not written to the database. The application code writes nothing to logs. Google facts for the three shown restaurants are sent to the language model provider to write the reasons. No Google content is used to train or fine-tune a model.
+
+Photos are served through `api/photo.js` so the key never reaches the browser, and photographer credits are shown under the results. Daily quotas on the key (200 searches, 600 photos) cap usage.
+
+The fallback sample (`data/restaurants.json`) is an independently curated set: locations from the Overture Maps catalogue under its licence, and short factual summaries, hours and prices written from each restaurant's own website. Checking a website does not make its text or photos ours; photos in the sample are each site's own preview image, loaded from that site.
 
 ## Limits
 
