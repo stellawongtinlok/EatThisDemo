@@ -15,7 +15,9 @@ create table if not exists public.picks (
   choice      text not null,
   position    int,
   source      text,
-  memory_on   boolean
+  memory_on   boolean,
+  memory_changed boolean,  -- did the memory change which three were shown?
+  memory_hits int          -- how many eligible restaurants had earlier picks
 );
 
 -- Locked to the server's secret key: no public reading or writing.

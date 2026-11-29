@@ -117,7 +117,7 @@
     const info = el('div', 'info');
     const h = el('h2', 'name');
     if (r.website || r.maps_url) { const link = el('a', null, r.name); link.href = r.website || r.maps_url; link.target = '_blank'; link.rel = 'noopener'; h.appendChild(link); } else h.textContent = r.name;
-    const where = `${r.distance_text || `${r.walk_min} min walk`} from ${last.place.from || 'there'}`;
+    const where = `${r.distance_text || `About a ${r.walk_min} min walk`} from ${last.place.from || 'there'}`;
     info.append(h, el('div', 'cuisine', r.cuisine), el('div', 'meta', where), el('div', 'meta', [r.price_text, r.rating_text].filter(Boolean).join(' · ')), el('div', 'open', r.open_text), el('p', 'desc', r.reason || r.description));
     const maps = el('a', 'maps', 'See it on Google Maps'); maps.href = r.maps_url; maps.target = '_blank'; maps.rel = 'noopener'; info.appendChild(maps);
     if (!r.reason && r.why.length) info.appendChild(el('p', 'why', r.why.join(' · ')));
@@ -176,7 +176,7 @@
   function record(choice) {
     return fetch('/api/choose', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ request_id: last.data.request_id, visitor: VISITOR, choice, shown: last.data.shown, ask: last.ask, tags: last.data.interpreted.tags, cuisines: last.data.interpreted.cuisines, area: last.place.area, party: last.party, day: last.when.day, minutes: last.when.minutes, source: last.data.source, memory_on: last.data.memory_on }),
+      body: JSON.stringify({ request_id: last.data.request_id, visitor: VISITOR, choice, shown: last.data.shown, ask: last.ask, tags: last.data.interpreted.tags, cuisines: last.data.interpreted.cuisines, area: last.place.area, party: last.party, day: last.when.day, minutes: last.when.minutes, source: last.data.source, memory_on: last.data.memory_on, memory_changed: last.data.memory_changed, memory_hits: last.data.memory_hits }),
     }).then((r) => r.json()).catch(() => ({ saved: false }));
   }
 
@@ -191,7 +191,7 @@
     const body = el('div', 'chosen-body');
     body.append(el('h1', 'chosen-name', `${r.name}. Good call.`), el('div', 'cuisine', r.cuisine));
     const row = (k, v) => { const d = el('div', 'row'); d.append(el('span', null, k), el('span', null, v)); return d; };
-    body.append(row('Where', r.address), row('When', r.open_text), row('How far', `${r.distance_text || `${r.walk_min} min walk`} from ${last.place.from || 'there'}`));
+    body.append(row('Where', r.address), row('When', r.open_text), row('How far', `${r.distance_text || `About a ${r.walk_min} min walk`} from ${last.place.from || 'there'}`));
     const maps = el('a', 'primary', 'Open in Google Maps'); maps.href = r.maps_url; maps.target = '_blank'; maps.rel = 'noopener';
     body.appendChild(maps);
     c.append(hero, body);

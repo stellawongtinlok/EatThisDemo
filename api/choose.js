@@ -30,6 +30,8 @@ module.exports = async (req, res) => {
     position: choice === 'none' ? null : shown.indexOf(choice) + 1,
     source: String(b.source || '').slice(0, 20) || null,
     memory_on: Boolean(b.memory_on),
+    memory_changed: Boolean(b.memory_changed),
+    memory_hits: whole(b.memory_hits, 0, 20),
   });
   return res.status(200).json(outcome);
 };

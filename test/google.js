@@ -81,5 +81,25 @@ const place = (id, name, lat, lon, periods, extra = {}) => ({
   assert.equal(ranked.top[0].r.id, 'great');
   assert.ok(/miles$/.test(ranked.top[0].distanceText));
   assert.equal(rank([mk('great', 42.4050, 4.8)], { cuisines: [], tags: [], budget: null, keywords: [], day: 3, minutes: 19 * 60, origin: { lat: 42.3609, lon: -71.0842 }, picks: {} }).top.length, 0, 'without a stated distance the usual reach applies');
+  // Cuisine: Google's finer labels count, a clear mismatch gets no memory boost, and memory can change the three shown.
+  const lab = (id, label, lat) => ({ ...google.toRestaurant({ ...place(id, id, lat, -71.0842, open), primaryTypeDisplayName: { text: label } }), relevance: 0.5 });
+  const jq = { cuisines: ['Japanese'], tags: [], budget: null, keywords: [], day: 3, minutes: 19 * 60, origin: { lat: 42.3609, lon: -71.0842 } };
+  const cands = [lab('ramen', 'Ramen restaurant', 42.3640), lab('sushi', 'Sushi restaurant', 42.3630), lab('izakaya', 'Japanese restaurant', 42.3620), lab('pizza', 'Pizza restaurant', 42.3612)];
+  let rk = rank(cands, { ...jq, picks: {} });
+  assert.ok(!rk.top.map((x) => x.r.id).includes('pizza'), 'a ramen shop counts as Japanese; the pizza place loses despite being nearest');
+  assert.equal(rk.memoryChanged, false);
+  rk = rank(cands, { ...jq, picks: { pizza: 3 } });
+  assert.ok(!rk.top.map((x) => x.r.id).includes('pizza'), 'memory does not rescue a clear cuisine mismatch');
+  const four = [lab('a', 'Thai restaurant', 42.3612), lab('b', 'Thai restaurant', 42.3620), lab('c', 'Thai restaurant', 42.3630), lab('d', 'Thai restaurant', 42.3660)];
+  const tq = { ...jq, cuisines: ['Thai'] };
+  assert.deepEqual(rank(four, { ...tq, picks: {} }).top.map((x) => x.r.id), ['a', 'b', 'c']);
+  rk = rank(four, { ...tq, picks: { d: 3 } });
+  assert.ok(rk.top.map((x) => x.r.id).includes('d')); assert.equal(rk.memoryChanged, true); assert.equal(rk.memoryHits, 1);
+  // Cheap needs a modest top of the range, not just a low starting figure.
+  const priced = (id, from, to) => ({ ...lab(id, 'Thai restaurant', 42.3615), mains_from: from, mains_to: to });
+  const cq = { ...tq, budget: 'low', tags: ['low-budget'], picks: {} };
+  const pr = rank([priced('ten-twenty', 10, 20), priced('twenty-thirty', 20, 30), priced('unknown', null, null)], cq).top;
+  assert.equal(pr[0].r.id, 'ten-twenty'); assert.ok(pr[0].score - pr.find((x) => x.r.id === 'twenty-thirty').score > 1.4);
+  assert.ok(Math.abs(pr.find((x) => x.r.id === 'twenty-thirty').score - pr.find((x) => x.r.id === 'unknown').score) < 0.01, 'mid and unknown prices are treated alike');
   console.log('Google checks passed.');
 })().catch((e) => { console.error(e); process.exit(1); });

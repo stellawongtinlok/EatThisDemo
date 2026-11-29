@@ -131,6 +131,8 @@ module.exports = async (req, res) => {
     results,
     shown: results.map((r) => r.id),
     memory_on: remembered.status === 'ok',
+    memory_changed: ranked.memoryChanged,
+    memory_hits: ranked.memoryHits,
     counts: { considered: candidates.length, eligible: ranked.eligibleCount, dropped: ranked.dropped },
     ms: Date.now() - started,
     message,

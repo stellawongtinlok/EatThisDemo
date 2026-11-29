@@ -49,6 +49,10 @@ Google facts are used to answer the current search and are not stored. The only 
 
 - Opening hours and prices are whatever Google holds, which can be out of date, so the app tells users to check before going.
 - Places with no opening hours on Google are left out, since the app cannot confirm they are open.
-- Walking time is estimated from straight-line distance.
+- Walking time is an estimate from straight-line distance, not a walking route.
+- The rule that a place must stay open 75 minutes past the chosen time suits a sit-down dinner and is too strict for coffee or takeaway. Together with dropping places that list no hours, it will sometimes remove a suitable restaurant.
+- Prices from Google are a per-person range. Only a range that tops out at $20 or less counts as cheap; missing prices count as unknown, neither cheap nor expensive.
+- "Picked by N people" counts distinct browsers, which is close to but not the same as distinct people.
+- The ranking weights were set by hand and are frozen for the evaluation.
 - The memory adapts suggestions to what earlier users chose. Whether that improves them has not been shown yet.
 - No allergy or dietary safety information is given, and none should be inferred.
