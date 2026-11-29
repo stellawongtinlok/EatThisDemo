@@ -96,7 +96,7 @@ async function modelChecks() {
   let r = await call(recommend, body);
   assert.equal(r.body.interpreted.method, 'model');
   assert.deepEqual(r.body.interpreted.cuisines, ['Thai'], 'cuisines outside the list are dropped');
-  assert.equal(r.body.results.filter((x) => x.reason === null).length, 1, 'the reason with invented numbers is discarded');
+  assert.equal(r.body.results.filter((x) => x.reason === null).length, 1, 'a reason containing numbers is discarded');
   assert.equal(r.body.model.reasons, 'partial');
 
   global.fetch = async () => ({ ok: false, status: 429, json: async () => ({}) });
