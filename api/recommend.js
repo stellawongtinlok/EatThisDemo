@@ -49,15 +49,16 @@ module.exports = async (req, res) => {
       // Tell the model where each one sits on price among the three, so it can be honest about cost.
       const floor = (x) => (x.r.mains_from != null ? x.r.mains_from : x.r.set_from != null ? x.r.set_from : null);
       const known = ranked.top.map(floor).filter((v) => v != null);
+      const costMatters = q.budget !== null || q.tags.includes('special');
       const level = (x) => {
         const v = floor(x);
-        if (v == null || known.length < 2 || Math.max(...known) === Math.min(...known)) return null;
+        if (!costMatters || v == null || known.length < 2 || Math.max(...known) === Math.min(...known)) return null;
         if (v === Math.min(...known)) return 'Price among these three: lowest';
         if (v === Math.max(...known)) return 'Price among these three: highest';
         return 'Price among these three: middle';
       };
       written = await llm.reasons(ask, ranked.top.map((x) => ({
-        facts: [`Food: ${x.r.cuisine}`, `About: ${x.r.description}`, `Prices: ${x.priceText}`, level(x), x.why.length ? `Matches: ${x.why.join('; ')}` : null].filter(Boolean).join('\n'),
+        facts: [`Food: ${x.r.cuisine}`, `About: ${x.r.description}`, level(x), x.why.length ? `Matches: ${x.why.join('; ')}` : null].filter(Boolean).join('\n'),
       })));
       model.reasons = written.every(Boolean) ? 'ok' : 'partial';
     } catch (e) { model.reasons = `fallback (${e.message})`; }
