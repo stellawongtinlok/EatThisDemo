@@ -163,8 +163,8 @@
   async function submit(e) {
     e.preventDefault();
     $('askError').hidden = true;
-    const ask = $('ask').value.trim();
-    if (!ask) return fail('Tell us what you are in the mood for.');
+    // Leaving the box empty is fine: it means "just find me somewhere".
+    const ask = $('ask').value.trim() || 'Somewhere to eat';
     $('go').disabled = true; $('go').textContent = 'Finding three places…';
     try {
       const place = await locate();
