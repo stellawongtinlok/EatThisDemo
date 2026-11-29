@@ -140,7 +140,7 @@ module.exports = async (req, res) => {
     memory_on: remembered.status === 'ok',
     memory_changed: ranked.memoryChanged,
     memory_hits: ranked.memoryHits,
-    counts: { considered: candidates.length, eligible: ranked.eligibleCount, dropped: ranked.dropped },
+    counts: { considered: candidates.length, eligible: ranked.eligibleCount, dropped: ranked.dropped, labels: candidates.slice(0, 20).map((c) => c.cuisine) },
     ms: Date.now() - started,
     message,
   });
