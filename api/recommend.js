@@ -84,7 +84,7 @@ module.exports = async (req, res) => {
         return 'Price among these three: middle';
       };
       written = await llm.reasons(ask, ranked.top.map((x) => ({
-        facts: [`Food: ${x.r.cuisine}`, x.r.has_summary === false ? null : `About: ${x.r.description}`, level(x), x.why.length ? `Matches: ${x.why.join('; ')}` : null].filter(Boolean).join('\n'),
+        facts: [`Food: ${x.r.cuisine}`, x.r.has_summary === false ? null : `About: ${x.r.description}`, level(x), x.why.filter((w) => !/[$\d]/.test(w)).length ? `Matches: ${x.why.filter((w) => !/[$\d]/.test(w)).join('; ')}` : null].filter(Boolean).join('\n'),
       })));
       model.reasons = written.every(Boolean) ? 'ok' : 'partial';
     } catch (e) { model.reasons = `fallback (${e.message})`; }
