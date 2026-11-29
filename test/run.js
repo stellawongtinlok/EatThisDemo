@@ -42,7 +42,7 @@ function call(handler, body, method = 'POST') {
       for (const x of out.top) {
         const st = statusAt(x.r.hours, day, minutes);
         assert.equal(st.state, 'open', `${x.r.name} shown while not open`);
-        assert.ok(st.closesIn >= 45, `${x.r.name} shown while about to close`);
+        assert.ok(st.closesIn >= 75, `${x.r.name} shown while about to close`);
         assert.ok(x.walk <= 60, `${x.r.name} too far`);
       }
     }
