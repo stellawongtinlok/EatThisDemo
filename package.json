@@ -3,6 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "description": "EatThis: three restaurant suggestions for a plain-language request. MIT Sloan 15.071 Project 2.",
-  "scripts": { "test": "node test/run.js" },
+  "scripts": { "test": "node test/run.js && node test/memory.js" },
   "engines": { "node": ">=20" }
 }

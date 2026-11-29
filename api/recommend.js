@@ -38,8 +38,10 @@ module.exports = async (req, res) => {
     try { q = await llm.interpret(ask, party); model.interpret = 'ok'; }
     catch (e) { model.interpret = `fallback (${e.message})`; }
   }
-  const picks = await memory.picksForTags(q.tags);
-  const candidates = await source.getCandidates({ lat, lon });
+  const visitor = String(b.visitor || '').slice(0, 64) || null;
+  const [remembered, candidates] = await Promise.all([memory.picksForTags(q, visitor), source.getCandidates({ lat, lon })]);
+  const picks = remembered.picks;
+  model.memory = remembered.status;
   const ranked = rank(candidates, { ...q, day, minutes, origin: { lat, lon }, picks });
 
   // Ask the model for one reason per chosen restaurant, from that restaurant's facts only.
@@ -94,6 +96,7 @@ module.exports = async (req, res) => {
     model,
     results,
     shown: results.map((r) => r.id),
+    memory_on: remembered.status === 'ok',
     counts: { considered: candidates.length, eligible: ranked.eligibleCount, dropped: ranked.dropped },
     ms: Date.now() - started,
     message,

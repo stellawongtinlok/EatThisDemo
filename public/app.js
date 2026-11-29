@@ -14,6 +14,16 @@
   const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   let last = null; // the most recent request and its results
 
+  // A random code per browser, so picks can be counted per person without knowing who anyone is.
+  function visitorId() {
+    try {
+      let v = localStorage.getItem('eatthis_visitor');
+      if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem('eatthis_visitor', v); }
+      return v;
+    } catch (e) { return null; }
+  }
+  const VISITOR = visitorId();
+
   // Restaurant hours are Boston time, so "now" is read in that time zone.
   function bostonNow() {
     const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date());
@@ -94,7 +104,7 @@
     top.append(ph, info);
     const foot = el('div', 'option-foot');
     const n = r.picked_by;
-    foot.appendChild(el('span', 'picked', n > 0 ? `Picked by ${n} with a similar ask` : 'No picks yet for an ask like yours'));
+    foot.appendChild(el('span', 'picked', n > 0 ? `Picked by ${n} ${n === 1 ? 'person' : 'people'} with a similar ask` : 'No picks yet for an ask like yours'));
     const b = el('button', 'pick', 'Pick this'); b.type = 'button'; b.setAttribute('aria-label', `Pick ${r.name}`);
     b.addEventListener('click', () => choose(r));
     foot.appendChild(b);
@@ -115,7 +125,7 @@
   function record(choice) {
     return fetch('/api/choose', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ request_id: last.data.request_id, choice, shown: last.data.shown, ask: last.ask, tags: last.data.interpreted.tags, area: last.place.area, party: last.party }),
+      body: JSON.stringify({ request_id: last.data.request_id, visitor: VISITOR, choice, shown: last.data.shown, ask: last.ask, tags: last.data.interpreted.tags, cuisines: last.data.interpreted.cuisines, area: last.place.area, party: last.party, day: last.when.day, minutes: last.when.minutes, source: last.data.source, memory_on: last.data.memory_on }),
     }).catch(() => {});
   }
 
@@ -146,7 +156,7 @@
       const party = Number($('party').value);
       const resp = await fetch('/api/recommend', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ask, day: when.day, minutes: when.minutes, lat: place.lat, lon: place.lon, area: place.area, party }),
+        body: JSON.stringify({ ask, day: when.day, minutes: when.minutes, lat: place.lat, lon: place.lon, area: place.area, party, visitor: VISITOR }),
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || 'Something went wrong. Try again.');

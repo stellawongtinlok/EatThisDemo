@@ -52,6 +52,13 @@ function call(handler, body, method = 'POST') {
   // The memory boost is capped
   const base = rank(data, { ...q, day: 4, minutes: 19 * 60, origin: sloan, picks: {} }).top;
   const id = base[0].r.id;
+  // Which earlier requests count as similar
+  const mem = require('../lib/memory');
+  const sig = (cuisines, tags) => mem.signature({ cuisines, tags });
+  assert.equal(mem.similar(sig(['Thai'], ['low-budget']), sig(['Thai'], ['low-budget', 'group'])), true);
+  assert.equal(mem.similar(sig(['Thai'], ['low-budget']), sig(['Thai'], ['date'])), false, 'one shared item is not enough when the request has two');
+  assert.equal(mem.similar(sig(['Thai'], []), sig(['Thai'], ['date'])), true, 'a one-item request matches on that item');
+  assert.equal(mem.similar(sig([], []), sig(['Thai'], [])), false, 'a request with no tags matches nothing');
   const a = rank(data, { ...q, day: 4, minutes: 19 * 60, origin: sloan, picks: { [id]: 3 } }).top.find((x) => x.r.id === id).score;
   const b = rank(data, { ...q, day: 4, minutes: 19 * 60, origin: sloan, picks: { [id]: 300 } }).top.find((x) => x.r.id === id).score;
   assert.equal(a, b);
@@ -64,6 +71,7 @@ function call(handler, body, method = 'POST') {
   assert.equal((await call(choose, { request_id: ok.body.request_id, choice: ok.body.shown[0], shown: ok.body.shown })).code, 200);
   assert.equal((await call(choose, { request_id: ok.body.request_id, choice: 'not-shown', shown: ok.body.shown })).code, 400);
   assert.equal((await call(choose, { request_id: ok.body.request_id, choice: 'none', shown: ok.body.shown })).code, 200);
+  assert.equal((await call(choose, { request_id: 'abc', choice: 'none', shown: ok.body.shown })).code, 400, 'request ids must be real');
 
   console.log('All checks passed.');
   for (const ask of ['Dinner with two classmates near Sloan, something to share, not too pricey', 'sushi date night, happy to splurge', 'quick lunch']) {
