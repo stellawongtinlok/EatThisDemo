@@ -111,6 +111,7 @@
 
   function card(r) {
     const a = el('article', 'card');
+    a.dataset.id = r.id;
     const top = el('div', 'option-top');
     const ph = el('div', 'photo'); photo(ph, r.photo, r.name);
     const info = el('div', 'info');
@@ -131,12 +132,35 @@
     return a;
   }
 
+  // The cards are already on screen. Fetch the one-line reasons and swap each in when it arrives.
+  function fillReasons(data) {
+    if (!data.reasons_for) return;
+    const id = data.request_id;
+    fetch('/api/reasons', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data.reasons_for) })
+      .then((r) => r.json())
+      .then((out) => {
+        if (!last || last.data.request_id !== id) return; // a newer search has replaced this one
+        (out.reasons || []).forEach((x) => {
+          if (!x.reason) return;
+          const hit = data.results.find((r) => r.id === x.id);
+          if (hit) hit.reason = x.reason;
+          document.querySelectorAll('#cards .card').forEach((c) => {
+            if (c.dataset.id !== x.id) return;
+            const d = c.querySelector('.desc'); if (d) d.textContent = x.reason;
+            const w = c.querySelector('.why'); if (w) w.remove();
+          });
+        });
+      })
+      .catch(() => {});
+  }
+
   function renderResults(data) {
     $('quote').textContent = `"${last.ask}"`;
     $('navSub').textContent = `${last.when.text} · ${last.place.label} · ${last.party === 1 ? 'just you' : `${last.party} people`}`;
     const notice = [data.message, last.when.later ? 'These are the usual weekly hours. Holidays and special closures are not covered, so confirm nearer the date.' : null].filter(Boolean).join(' ');
     $('notice').hidden = !notice; $('notice').textContent = notice;
     $('cards').replaceChildren(...data.results.map(card));
+    fillReasons(data);
     const reader = data.interpreted.method === 'model' ? 'Your ask was read by a language model.' : 'Your ask was read by keyword matching.';
     let note;
     if (data.source === 'google') {

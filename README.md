@@ -10,7 +10,7 @@ Say what you are in the mood for and get three places to eat that are open and c
 2. **Read the request** (`lib/llm.js`, with `lib/interpret.js` as the fallback). A hosted open-weight model (`openai/gpt-oss-20b` on Groq by default) turns the request into tags: cuisines, occasion, budget, named dishes. Its output is constrained to a fixed schema. If the model is slow or unavailable, keyword matching does the same job.
 3. **Get candidates** (`lib/sources/`). `google.js` asks Google Places API (New) for up to 20 restaurants near the chosen location, with opening hours, price range and one photo each. `sample.js` returns a fixed file in the same shape and is used when Google is unavailable, over its daily quota, or returns nothing.
 4. **Filter and rank in code** (`lib/rank.js`). Places that are closed at the requested time, about to close, or more than about 1.25 miles away (roughly a 30 minute walk) are removed. The rest are scored on fit and distance, plus a small capped boost for restaurants that earlier users picked for similar requests (`lib/memory.js`). Two requests count as similar when they share at least two of their cuisines and tags. Picks are counted per person, a person's own earlier picks are ignored, and the boost stops growing after three people. No model is trained: this is retrieval over stored choices.
-5. **Write the reasons** (`lib/llm.js`). The model gets only the facts of the three restaurants already chosen and writes one line each. A reason is discarded if it contains any digit (prices, times and distances are put on the card by code, never by the model), and the card then shows the plain description instead.
+5. **Write the reasons** (`api/reasons.js`, `lib/llm.js`). This runs as a second request after the cards are on screen, so the slowest step does not delay the results; the facts it uses are signed by the server so they cannot be altered on the way. The model gets only the facts of the three restaurants already chosen and writes one line each. A reason is discarded if it contains any digit (prices, times and distances are put on the card by code, never by the model), and the card then shows the plain description instead.
 6. **Show three, in shuffled order**, with "None of these" as an option. Shuffling stops position on screen from biasing which one gets picked.
 7. **Record the pick** (`api/choose.js`): the request text, its tags, the general area, the three restaurants shown and their order, and the choice, in one database table. Each browser carries a random code so that picks can be counted per person. No name, email or precise location is stored.
 
@@ -20,7 +20,7 @@ The language model reads requests and writes the one-line reasons. It does not d
 
 ```
 public/        the three screens (plain HTML, CSS and JavaScript)
-api/           two endpoints: recommend and choose
+api/           endpoints: recommend, reasons, choose, photo
 lib/           hours, distance, request reading, ranking, memory, data sources
 data/          the sample restaurants
 test/          checks (npm test) and a local preview server

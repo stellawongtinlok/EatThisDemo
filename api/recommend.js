@@ -8,6 +8,7 @@ const memory = require('../lib/memory');
 const sample = require('../lib/sources/sample');
 const google = require('../lib/sources/google');
 const llm = require('../lib/llm');
+const { sign } = require('../lib/sign');
 
 function shuffle(list) {
   const a = list.slice();
@@ -68,35 +69,32 @@ module.exports = async (req, res) => {
   model.memory = remembered.status;
   const ranked = rank(candidates, { ...q, day, minutes, origin: { lat, lon }, picks });
 
-  // Ask the model for one reason per chosen restaurant, from that restaurant's facts only.
-  let written = ranked.top.map(() => null);
-  if (llm.available() && ranked.top.length) {
-    try {
-      // Tell the model where each one sits on price among the three, so it can be honest about cost.
-      const floor = (x) => (x.r.mains_from != null ? x.r.mains_from : x.r.set_from != null ? x.r.set_from : null);
-      const known = ranked.top.map(floor).filter((v) => v != null);
-      const costMatters = q.budget !== null || q.tags.includes('special');
-      const level = (x) => {
-        const v = floor(x);
-        if (!costMatters || v == null || known.length < 2 || Math.max(...known) === Math.min(...known)) return null;
-        if (v === Math.min(...known)) return 'Price among these three: lowest';
-        if (v === Math.max(...known)) return 'Price among these three: highest';
-        return 'Price among these three: middle';
-      };
-      written = await llm.reasons(ask, ranked.top.map((x) => ({
-        facts: [`Food: ${x.r.cuisine}`, x.r.has_summary === false ? null : `About: ${x.r.description}`, level(x), x.why.filter((w) => !/[$\d]/.test(w)).length ? `Matches: ${x.why.filter((w) => !/[$\d]/.test(w)).join('; ')}` : null].filter(Boolean).join('\n'),
-      })));
-      model.reasons = written.every(Boolean) ? 'ok' : 'partial';
-    } catch (e) { model.reasons = `fallback (${e.message})`; }
-  }
-  ranked.top.forEach((x, i) => { x.reason = written[i]; });
+  // The facts each reason may draw on. Reasons are written by a second, later
+  // request (api/reasons.js) so the cards can be shown without waiting for them.
+  // Where each one sits on price among the three is included only if cost matters to the request.
+  const floor = (x) => (x.r.mains_from != null ? x.r.mains_from : x.r.set_from != null ? x.r.set_from : null);
+  const known = ranked.top.map(floor).filter((v) => v != null);
+  const costMatters = q.budget !== null || q.tags.includes('special');
+  const level = (x) => {
+    const v = floor(x);
+    if (!costMatters || v == null || known.length < 2 || Math.max(...known) === Math.min(...known)) return null;
+    if (v === Math.min(...known)) return 'Price among these three: lowest';
+    if (v === Math.max(...known)) return 'Price among these three: highest';
+    return 'Price among these three: middle';
+  };
+  ranked.top.forEach((x) => {
+    const matched = x.why.filter((w) => !/[$\d]/.test(w));
+    x.facts = [`Food: ${x.r.cuisine}`, x.r.has_summary === false ? null : `About: ${x.r.description}`, level(x), matched.length ? `Matches: ${matched.join('; ')}` : null].filter(Boolean).join('\n');
+  });
+  model.reasons = llm.available() ? 'pending' : 'off';
 
   const results = shuffle(ranked.top).map((x) => ({
     id: x.r.id,
     name: x.r.name,
     cuisine: x.r.cuisine,
     description: x.r.description,
-    reason: x.reason || null,
+    reason: null,
+    facts: x.facts,
     why: x.why,
     walk_min: x.walk,
     distance_text: x.distanceText,
@@ -117,8 +115,14 @@ module.exports = async (req, res) => {
   if ((q.cannot || []).length && results.length) notes.push(`We can't check ${q.cannot.join(' or ')}, so call ahead.`);
   const message = notes.length ? notes.join(' ') : null;
 
+  // What the page must send back, unchanged, to get the reasons.
+  const reasonItems = results.map((r) => ({ id: r.id, facts: r.facts }));
+  const reasonsFor = llm.available() && results.length ? { ask, items: reasonItems, signature: sign(JSON.stringify([ask, reasonItems])) } : null;
+  results.forEach((r) => { delete r.facts; });
+
   return res.status(200).json({
     request_id: crypto.randomUUID(),
+    reasons_for: reasonsFor,
     source: source.name,
     source_note: source.note || null,
     place_name: placeName,
