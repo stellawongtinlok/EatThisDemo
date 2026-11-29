@@ -26,6 +26,7 @@
     <section id="viewAsk">
       <h1 class="title">What are you in the mood for?</h1>
       <p class="lede">Say it your way. You get three places, open and close by.</p>
+      <p class="notice" id="retryNote" hidden>None of those fit. Tell us what was off, such as closer, cheaper, a different food or a different time, and we will look again.</p>
       <form class="card pad" id="askForm">
         <label class="label" for="ask">Your ask</label>
         <textarea id="ask" rows="3" maxlength="300" placeholder="For example: dinner with two classmates, something to share, not too pricey"></textarea>
@@ -67,7 +68,7 @@
       <div class="section-label">3 options · enough to choose, not enough to agonise</div>
       <p class="notice" id="notice" hidden></p>
       <div id="cards" class="cards"></div>
-      <button type="button" class="text-link" id="none">None of these</button>
+      <button type="button" class="text-link" id="none">None of these. Let me rephrase.</button>
       <p class="fine" id="sourceNote"></p>
     </section>
 

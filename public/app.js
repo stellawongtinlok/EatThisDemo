@@ -200,7 +200,7 @@
     }
   }
 
-  function reset() { $('navSub').textContent = 'Where to eat, sorted'; show('viewAsk'); }
+  function reset(retry) { $('navSub').textContent = 'Where to eat, sorted'; $('retryNote').hidden = !retry; show('viewAsk'); if (retry) $('ask').focus(); }
 
   fillControls();
   $('askForm').addEventListener('submit', submit);
@@ -213,7 +213,7 @@
     $('ask').focus();
   }));
   $('day').addEventListener('change', () => { const pick = $('day').value === 'date'; $('dateInput').hidden = !pick; if (pick) $('dateInput').focus(); });
-  $('navBack').addEventListener('click', reset);
-  $('again').addEventListener('click', () => { $('ask').value = ''; reset(); });
-  $('none').addEventListener('click', () => { if (last) record('none'); reset(); });
+  $('navBack').addEventListener('click', () => reset(false));
+  $('again').addEventListener('click', () => { $('ask').value = ''; reset(false); });
+  $('none').addEventListener('click', () => { if (last) record('none'); reset(true); });
 })();
