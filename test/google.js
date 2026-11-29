@@ -101,6 +101,11 @@ const place = (id, name, lat, lon, periods, extra = {}) => ({
   assert.equal(rank([farSushi], { ...jq, picks: {} }).top.length, 0, 'about 4.4 km away is too far to walk');
   const driven = rank([farSushi], { ...jq, travel: 'drive', reachKm: 8, picks: {} }).top;
   assert.equal(driven.length, 1); assert.ok(/miles$/.test(driven[0].distanceText));
+  // A named cuisine always reaches the search, even if the model's phrase left it out.
+  assert.equal(google.queryText({ cuisines: ['Chinese'], search: 'restaurants' }), 'Chinese restaurant');
+  assert.equal(google.queryText({ cuisines: ['Chinese'], search: 'cheap eats' }), 'Chinese cheap eats');
+  assert.equal(google.queryText({ cuisines: ['Japanese'], search: 'late night ramen' }), 'late night ramen restaurant');
+  assert.equal(google.queryText({ cuisines: [], search: 'restaurants' }), 'restaurant');
   // Nothing of the cuisine at all: alternatives are shown and flagged.
   const none = rank([lab('pizza', 'Pizza restaurant', 42.3612)], { ...jq, picks: {} });
   assert.equal(none.cuisineMissing, true); assert.equal(none.top.length, 1);
