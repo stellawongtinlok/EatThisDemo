@@ -61,6 +61,7 @@ const place = (id, name, lat, lon, periods, extra = {}) => ({
   global.fetch = async () => ({ ok: false, status: 429, json: async () => ({}) });
   out = await call(recommend, body);
   assert.equal(out.code, 200); assert.equal(out.body.source, 'sample'); assert.equal(out.body.model.data, 'fallback (google_429)');
+  assert.ok(/backup list/.test(out.body.message), 'the user is told when the backup list is in use');
 
   // A typed place that cannot be found gives a clear message.
   global.fetch = async () => ({ ok: true, status: 200, json: async () => ({ places: [] }) });
@@ -87,6 +88,17 @@ const place = (id, name, lat, lon, periods, extra = {}) => ({
   const cands = [lab('ramen', 'Ramen restaurant', 42.3640), lab('sushi', 'Sushi restaurant', 42.3630), lab('izakaya', 'Japanese restaurant', 42.3620), lab('pizza', 'Pizza restaurant', 42.3612)];
   let rk = rank(cands, { ...jq, picks: {} });
   assert.ok(!rk.top.map((x) => x.r.id).includes('pizza'), 'a ramen shop counts as Japanese; the pizza place loses despite being nearest');
+  assert.equal(rk.top.length, 3); assert.equal(rk.dropped.other_cuisine, 1);
+  // Asked for Japanese with only two Japanese places: show two, not two plus a Korean one.
+  const two = rank([cands[0], cands[1], lab('korean', 'Korean restaurant', 42.3612)], { ...jq, picks: {} });
+  assert.deepEqual(two.top.map((x) => x.r.id).sort(), ['ramen', 'sushi']);
+  // A Korean-labelled place that Google also types as Japanese is kept, but its card must not say "Korean, as asked".
+  const both = { ...lab('k-j', 'Korean restaurant', 42.3612), types: 'korean restaurant japanese restaurant' };
+  const mixed = rank([both], { ...jq, picks: {} }).top[0];
+  assert.ok(mixed && !mixed.why.some((w) => /as asked/.test(w)));
+  // Nothing of the cuisine at all: alternatives are shown and flagged.
+  const none = rank([lab('pizza', 'Pizza restaurant', 42.3612)], { ...jq, picks: {} });
+  assert.equal(none.cuisineMissing, true); assert.equal(none.top.length, 1);
   assert.equal(rk.memoryChanged, false);
   rk = rank(cands, { ...jq, picks: { pizza: 3 } });
   assert.ok(!rk.top.map((x) => x.r.id).includes('pizza'), 'memory does not rescue a clear cuisine mismatch');

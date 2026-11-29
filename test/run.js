@@ -99,9 +99,10 @@ async function modelChecks() {
   const reply = (obj) => ({ ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(obj) } }] }) });
   const body = { ask: 'pad thai, cheap', day: 3, minutes: 19 * 60, lat: 42.3609, lon: -71.0842, party: 2 };
 
+  let mockCuisines = ['Thai', 'Martian'];
   global.fetch = async (url, opts) => {
     const sent = JSON.parse(opts.body);
-    if (sent.response_format.json_schema.name === 'request_tags') return reply({ cuisines: ['Thai', 'Martian'], tags: ['quick'], budget: 'low', keywords: ['Curry'], search: 'cheap pad thai', radius_miles: 5, cannot_check: ['table availability', 'the weather'] });
+    if (sent.response_format.json_schema.name === 'request_tags') return reply({ cuisines: mockCuisines, tags: ['quick'], budget: 'low', keywords: ['Curry'], search: 'cheap pad thai', radius_miles: 5, cannot_check: ['table availability', 'the weather'] });
     const n = (sent.messages[1].content.match(/Restaurant \d+/g) || []).length;
     return reply({ reasons: Array.from({ length: n }, (_, i) => ({ n: i + 1, reason: i === 0 ? 'Costs $3 and seats 500.' : i === 1 ? 'No space info provided, though.' : 'Thai, cooked to order.' })) });
   };
@@ -111,6 +112,11 @@ async function modelChecks() {
   assert.deepEqual(r.body.interpreted.cannot, ['table availability']);
   assert.ok(Math.abs(r.body.interpreted.radius_km - 8.045) < 0.01);
   assert.ok(/can't check table availability/.test(r.body.message));
+  assert.ok(r.body.results.length >= 1 && r.body.results.every((x) => x.cuisine === 'Thai'), 'asked for Thai: only Thai places are shown, even if that means fewer than three');
+  // A request with no cuisine named, to get three cards for the reasons check.
+  mockCuisines = [];
+  r = await call(recommend, body);
+  assert.equal(r.body.results.length, 3);
   assert.ok(r.body.results.every((x) => x.reason === null && x.facts === undefined), 'cards come back at once, without reasons');
   // The page then asks for the reasons, sending back exactly what it was given.
   let w = await call(reasonsApi, r.body.reasons_for);

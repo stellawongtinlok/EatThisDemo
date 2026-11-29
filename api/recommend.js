@@ -112,6 +112,8 @@ module.exports = async (req, res) => {
   const notes = [];
   if (results.length === 0) notes.push('Nothing open and close enough for that time. Try another area, time or a wider distance.');
   else if (results.length < 3) notes.push(`Only ${results.length} fit. We would rather show fewer than pad the list.`);
+  if (ranked.cuisineMissing && results.length) notes.push(`No ${q.cuisines.join(' or ')} places are open and close by for that time. These are the nearest alternatives.`);
+  if (source.name === 'sample' && google.available()) notes.push('Live search is not answering right now, so these come from our small backup list of 35 restaurants. Try again in a moment for the full choice.');
   if ((q.cannot || []).length && results.length) notes.push(`We can't check ${q.cannot.join(' or ')}, so call ahead.`);
   const message = notes.length ? notes.join(' ') : null;
 
