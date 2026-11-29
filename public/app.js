@@ -126,11 +126,14 @@
     return fetch('/api/choose', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ request_id: last.data.request_id, visitor: VISITOR, choice, shown: last.data.shown, ask: last.ask, tags: last.data.interpreted.tags, cuisines: last.data.interpreted.cuisines, area: last.place.area, party: last.party, day: last.when.day, minutes: last.when.minutes, source: last.data.source, memory_on: last.data.memory_on }),
-    }).catch(() => {});
+    }).then((r) => r.json()).catch(() => ({ saved: false }));
   }
 
   function choose(r) {
-    record(r.id);
+    $('savedNote').textContent = 'Saving your pick…';
+    record(r.id).then((out) => {
+      $('savedNote').textContent = out && out.saved ? 'Your pick helps the next person with a similar ask.' : 'Your pick was not saved this time. Enjoy the meal anyway.';
+    });
     $('strip').textContent = /^(Tonight|Now)/.test(last.when.text) ? "Tonight's sorted" : "That's sorted";
     const c = $('chosenCard'); c.replaceChildren();
     const hero = el('div', 'hero'); photo(hero, r.photo, r.name);
