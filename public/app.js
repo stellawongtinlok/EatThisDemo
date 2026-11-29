@@ -10,6 +10,7 @@
     { name: 'Back Bay', lat: 42.3496, lon: -71.0776 },
     { name: 'North End', lat: 42.3647, lon: -71.0542 },
     { name: 'Seaport', lat: 42.3519, lon: -71.0446 },
+    { name: 'Type a place…', typed: true },
   ];
   const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   let last = null; // the most recent request and its results
@@ -70,6 +71,11 @@
 
   function locate() {
     const a = AREAS[Number($('where').value)];
+    if (a.typed) {
+      const text = $('placeText').value.trim();
+      if (!text) return Promise.reject(new Error('Type a neighbourhood or landmark under Where.'));
+      return Promise.resolve({ place_text: text, area: text, label: `near ${text}` });
+    }
     if (a.lat != null) return Promise.resolve({ lat: a.lat, lon: a.lon, area: a.name, label: `near ${a.name}` });
     return new Promise((resolve, reject) => {
       if (!navigator.geolocation) return reject(new Error('This browser cannot share a location. Pick an area instead.'));
@@ -84,7 +90,7 @@
   function photo(container, url, name) {
     if (!url) { container.textContent = 'No photo'; return; }
     const img = new Image();
-    img.alt = `Photo from ${name}'s website`;
+    img.alt = `Photo of ${name}`;
     img.loading = 'lazy';
     img.referrerPolicy = 'no-referrer';
     img.onerror = () => { container.textContent = 'No photo'; };
@@ -98,7 +104,7 @@
     const ph = el('div', 'photo'); photo(ph, r.photo, r.name);
     const info = el('div', 'info');
     const h = el('h2', 'name');
-    if (r.website) { const link = el('a', null, r.name); link.href = r.website; link.target = '_blank'; link.rel = 'noopener'; h.appendChild(link); } else h.textContent = r.name;
+    if (r.website || r.maps_url) { const link = el('a', null, r.name); link.href = r.website || r.maps_url; link.target = '_blank'; link.rel = 'noopener'; h.appendChild(link); } else h.textContent = r.name;
     info.append(h, el('div', 'cuisine', r.cuisine), el('div', 'meta', `${r.walk_min} min walk · ${r.price_text}`), el('div', 'open', r.open_text), el('p', 'desc', r.reason || r.description));
     if (!r.reason && r.why.length) info.appendChild(el('p', 'why', r.why.join(' · ')));
     top.append(ph, info);
@@ -118,7 +124,14 @@
     $('notice').hidden = !data.message; $('notice').textContent = data.message || '';
     $('cards').replaceChildren(...data.results.map(card));
     const reader = data.interpreted.method === 'model' ? 'Your ask was read by a language model.' : 'Your ask was read by keyword matching.';
-    $('sourceNote').textContent = (data.source === 'sample' ? 'Sample mode: 35 restaurants, details read from their own websites on 28 Nov 2026. Confirm hours before you go. ' : 'Hours and photos from Google Maps. ') + reader;
+    let note;
+    if (data.source === 'google') {
+      const credits = [...new Set(data.results.map((r) => r.photo_credit).filter(Boolean))];
+      note = 'Restaurant details and photos from Google Maps. Check before you go.' + (credits.length ? ` Photos: ${credits.join(', ')}.` : '');
+    } else {
+      note = 'Showing our sample of 35 restaurants, details read from their own websites on 28 Nov 2026. Confirm hours before you go.';
+    }
+    $('sourceNote').textContent = `${note} ${reader}`;
     show('viewResults');
   }
 
@@ -159,10 +172,11 @@
       const party = Number($('party').value);
       const resp = await fetch('/api/recommend', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ask, day: when.day, minutes: when.minutes, lat: place.lat, lon: place.lon, area: place.area, party, visitor: VISITOR }),
+        body: JSON.stringify({ ask, day: when.day, minutes: when.minutes, lat: place.lat, lon: place.lon, place_text: place.place_text, area: place.area, party, visitor: VISITOR }),
       });
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+      if (data.place_name) { place.label = `near ${data.place_name}`; place.area = data.place_name; }
       last = { ask, when, place, party, data };
       renderResults(data);
     } catch (err) {
@@ -176,6 +190,7 @@
 
   fillControls();
   $('askForm').addEventListener('submit', submit);
+  $('where').addEventListener('change', () => { const typed = Boolean(AREAS[Number($('where').value)].typed); $('placeText').hidden = !typed; if (typed) $('placeText').focus(); });
   document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => { $('ask').value = c.dataset.ask; $('ask').focus(); }));
   $('navBack').addEventListener('click', reset);
   $('again').addEventListener('click', () => { $('ask').value = ''; reset(); });

@@ -5,7 +5,8 @@ const crypto = require('crypto');
 const { interpret } = require('../lib/interpret');
 const { rank } = require('../lib/rank');
 const memory = require('../lib/memory');
-const source = require('../lib/sources/sample');
+const sample = require('../lib/sources/sample');
+const google = require('../lib/sources/google');
 const llm = require('../lib/llm');
 
 function shuffle(list) {
@@ -23,11 +24,24 @@ module.exports = async (req, res) => {
   const ask = String(b.ask || '').slice(0, 300).trim();
   const day = Number(b.day);
   const minutes = Number(b.minutes);
-  const lat = Number(b.lat);
-  const lon = Number(b.lon);
+  let lat = Number(b.lat);
+  let lon = Number(b.lon);
+  const placeText = String(b.place_text || '').slice(0, 80).trim();
+  let placeName = null;
   const party = Math.min(20, Math.max(1, Number(b.party) || 2));
   if (!ask) return res.status(400).json({ error: 'Tell us what you are in the mood for.' });
   if (!(day >= 0 && day <= 6) || !(minutes >= 0 && minutes < 1440)) return res.status(400).json({ error: 'Pick a day and time.' });
+  // A typed place is looked up first.
+  if (placeText) {
+    if (!google.available()) return res.status(400).json({ error: 'Typing a place is not available right now. Pick an area from the list.' });
+    try {
+      const found = await google.findPlace(placeText);
+      if (!found) return res.status(400).json({ error: `We could not find "${placeText}". Try a neighbourhood or a landmark.` });
+      lat = found.lat; lon = found.lon; placeName = found.name;
+    } catch (e) {
+      return res.status(400).json({ error: 'We could not look that place up just now. Pick an area from the list.' });
+    }
+  }
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return res.status(400).json({ error: 'Pick where to search.' });
 
   const started = Date.now();
@@ -39,7 +53,17 @@ module.exports = async (req, res) => {
     catch (e) { model.interpret = `fallback (${e.message})`; }
   }
   const visitor = String(b.visitor || '').slice(0, 64) || null;
-  const [remembered, candidates] = await Promise.all([memory.picksForTags(q, visitor), source.getCandidates({ lat, lon })]);
+  // Live data first. If Google is unavailable, over its daily limit or finds nothing, use the sample set.
+  let source = sample;
+  const live = async () => {
+    if (!google.available()) return null;
+    try { const found = await google.getCandidates({ lat, lon, q }); return found.length ? found : null; }
+    catch (e) { model.data = `fallback (${e.message})`; return null; }
+  };
+  const [remembered, fromGoogle] = await Promise.all([memory.picksForTags(q, visitor), live()]);
+  let candidates = fromGoogle;
+  if (candidates) { source = google; model.data = 'ok'; }
+  else candidates = await sample.getCandidates({ lat, lon });
   const picks = remembered.picks;
   model.memory = remembered.status;
   const ranked = rank(candidates, { ...q, day, minutes, origin: { lat, lon }, picks });
@@ -60,7 +84,7 @@ module.exports = async (req, res) => {
         return 'Price among these three: middle';
       };
       written = await llm.reasons(ask, ranked.top.map((x) => ({
-        facts: [`Food: ${x.r.cuisine}`, `About: ${x.r.description}`, level(x), x.why.length ? `Matches: ${x.why.join('; ')}` : null].filter(Boolean).join('\n'),
+        facts: [`Food: ${x.r.cuisine}`, x.r.has_summary === false ? null : `About: ${x.r.description}`, level(x), x.why.length ? `Matches: ${x.why.join('; ')}` : null].filter(Boolean).join('\n'),
       })));
       model.reasons = written.every(Boolean) ? 'ok' : 'partial';
     } catch (e) { model.reasons = `fallback (${e.message})`; }
@@ -77,10 +101,11 @@ module.exports = async (req, res) => {
     walk_min: x.walk,
     price_text: x.priceText,
     open_text: x.openText,
-    address: `${x.r.address}, ${x.r.town}`,
+    address: x.r.town ? `${x.r.address}, ${x.r.town}` : x.r.address,
     photo: x.r.photo,
     website: x.r.website,
-    maps_url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${x.r.name} ${x.r.address} ${x.r.town}`)}`,
+    photo_credit: x.r.photo_credit || null,
+    maps_url: x.r.maps_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${x.r.name} ${x.r.address} ${x.r.town}`)}`,
     picked_by: x.people,
   }));
 
@@ -91,7 +116,8 @@ module.exports = async (req, res) => {
   return res.status(200).json({
     request_id: crypto.randomUUID(),
     source: source.name,
-    source_note: source.note,
+    source_note: source.note || null,
+    place_name: placeName,
     interpreted: { cuisines: q.cuisines, tags: q.tags, budget: q.budget, keywords: q.keywords, method: q.method },
     model,
     results,

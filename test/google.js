@@ -1,0 +1,70 @@
+// Checks the Google data source against a stand-in reply. Run with: node test/google.js
+process.env.GOOGLE_MAPS_API_KEY = 'test';
+const assert = require('assert');
+const google = require('../lib/sources/google');
+const { statusAt } = require('../lib/hours');
+const recommend = require('../api/recommend');
+
+function call(handler, body) {
+  return new Promise((resolve) => {
+    const res = { code: 200, status(c) { this.code = c; return this; }, json(o) { resolve({ code: this.code, body: o }); } };
+    handler({ method: 'POST', body }, res);
+  });
+}
+const P = (day, h, m) => ({ day, hour: h, minute: m });
+const place = (id, name, lat, lon, periods, extra = {}) => ({
+  id, displayName: { text: name }, shortFormattedAddress: '1 Main St, Cambridge', location: { latitude: lat, longitude: lon },
+  primaryTypeDisplayName: { text: 'Thai restaurant' }, businessStatus: 'OPERATIONAL', googleMapsUri: `https://maps.google.com/?cid=${id}`,
+  regularOpeningHours: periods ? { periods } : undefined, ...extra,
+});
+
+(async () => {
+  // Opening hours: Google counts Sunday as day 0; a Friday sitting that ends 1 am Saturday.
+  const h = google.toHours({ periods: [{ open: P(5, 17, 0), close: P(6, 1, 0) }, { open: P(1, 11, 30), close: P(1, 14, 0) }, { open: P(1, 17, 0), close: P(1, 22, 0) }] });
+  assert.deepEqual(h.fri, ['17:00-01:00']);
+  assert.deepEqual(h.mon, ['11:30-14:00', '17:00-22:00']);
+  assert.deepEqual(h.sun, [], 'a day with no periods is closed');
+  assert.equal(statusAt(h, 5, 30).state, 'open', 'half past midnight on Saturday is still Friday night');
+  assert.equal(google.toHours(undefined).mon, null, 'no hours from Google means not stated');
+  assert.deepEqual(google.toHours({ periods: [{ open: P(0, 0, 0) }] }).wed, ['00:00-00:00'], 'always open');
+  assert.equal(statusAt(google.toHours({ periods: [{ open: P(0, 0, 0) }] }), 2, 200).state, 'open');
+
+  const r = google.toRestaurant(place('abc', 'Thai Spot', 42.36, -71.08, null, { priceRange: { startPrice: { units: '20' }, endPrice: { units: '30' } }, photos: [{ name: 'places/abc/photos/xyz', authorAttributions: [{ displayName: 'A Person' }] }] }));
+  assert.equal(r.cuisine, 'Thai'); assert.equal(r.mains_from, 20); assert.equal(r.price_kind, 'person');
+  assert.equal(r.photo, '/api/photo?name=places%2Fabc%2Fphotos%2Fxyz'); assert.equal(r.photo_credit, 'A Person');
+  assert.equal(google.queryText({ cuisines: ['Thai'], keywords: ['pad thai'] }), 'pad thai Thai restaurant');
+  assert.equal(google.queryText({ cuisines: [], keywords: [] }), 'restaurant');
+  assert.equal(await google.photoUri('places/abc/photos/xyz/../../secret', 400), null, 'odd photo names are refused');
+
+  // A full search on live data: closed, far, permanently closed and hours-unknown places never appear.
+  const open = [0, 1, 2, 3, 4, 5, 6].map((d) => ({ open: P(d, 11, 0), close: P(d, 23, 0) }));
+  const lunchOnly = [0, 1, 2, 3, 4, 5, 6].map((d) => ({ open: P(d, 11, 0), close: P(d, 15, 0) }));
+  const places = [
+    place('near-open', 'Near Open', 42.3615, -71.0850, open),
+    place('near-closed', 'Lunch Only', 42.3612, -71.0845, lunchOnly),
+    place('far-open', 'Far Away', 42.45, -71.30, open),
+    place('gone', 'Shut Down', 42.3611, -71.0846, open, { businessStatus: 'CLOSED_PERMANENTLY' }),
+    place('no-hours', 'No Hours', 42.3613, -71.0847, null),
+  ];
+  let sent = null;
+  global.fetch = async (url, opts) => { sent = { url, opts }; return { ok: true, status: 200, json: async () => ({ places }) }; };
+  const body = { ask: 'Thai food', day: 3, minutes: 19 * 60, lat: 42.3609, lon: -71.0842, party: 2 };
+  let out = await call(recommend, body);
+  assert.equal(out.body.source, 'google');
+  assert.deepEqual(out.body.results.map((x) => x.id), ['near-open']);
+  assert.equal(out.body.results[0].price_text, 'Prices not listed');
+  assert.ok(String(sent.opts.headers['X-Goog-FieldMask']).includes('places.regularOpeningHours.periods'));
+  assert.equal(JSON.parse(sent.opts.body).textQuery, 'Thai restaurant');
+  assert.ok(!sent.url.includes('test'), 'the key is not put in the address');
+
+  // Over the daily limit: the search still works, on the sample set.
+  global.fetch = async () => ({ ok: false, status: 429, json: async () => ({}) });
+  out = await call(recommend, body);
+  assert.equal(out.code, 200); assert.equal(out.body.source, 'sample'); assert.equal(out.body.model.data, 'fallback (google_429)');
+
+  // A typed place that cannot be found gives a clear message.
+  global.fetch = async () => ({ ok: true, status: 200, json: async () => ({ places: [] }) });
+  out = await call(recommend, { ...body, lat: undefined, lon: undefined, place_text: 'Nowhereville' });
+  assert.equal(out.code, 400); assert.ok(out.body.error.includes('Nowhereville'));
+  console.log('Google checks passed.');
+})().catch((e) => { console.error(e); process.exit(1); });
