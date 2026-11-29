@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eat This</title>
+<meta name="description" content="Say what you are in the mood for. Get three places, open and close by.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230F1E12%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27serif%27 font-size=%2718%27 text-anchor=%27middle%27 fill=%27%23C4943A%27%3EE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Raleway:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="nav">
+    <div>
+      <div class="wordmark">EAT THIS</div>
+      <div class="nav-sub" id="navSub">Where to eat, sorted</div>
+    </div>
+    <button type="button" class="nav-link" id="navBack" hidden>Edit ask</button>
+  </header>
+
+  <main class="body">
+    <!-- Screen 1: ask -->
+    <section id="viewAsk">
+      <h1 class="title">What are you in the mood for?</h1>
+      <p class="lede">Say it your way. You get three places, open and close by.</p>
+      <form class="card pad" id="askForm">
+        <label class="label" for="ask">Your ask</label>
+        <textarea id="ask" rows="3" maxlength="300" placeholder="Dinner with two classmates, something to share, not too pricey" required></textarea>
+        <div class="fields">
+          <div class="field">
+            <label class="label small" for="day">When</label>
+            <select id="day"></select>
+          </div>
+          <div class="field">
+            <label class="label small" for="time">At</label>
+            <select id="time"></select>
+          </div>
+          <div class="field">
+            <label class="label small" for="where">Where</label>
+            <select id="where"></select>
+          </div>
+          <div class="field">
+            <label class="label small" for="party">How many</label>
+            <select id="party"></select>
+          </div>
+        </div>
+        <div class="chips" aria-label="Shortcuts">
+          <button type="button" class="chip" data-ask="A quick lunch, nothing fancy">Quick lunch</button>
+          <button type="button" class="chip" data-ask="Date night, somewhere a bit special">Date night</button>
+          <button type="button" class="chip" data-ask="Dinner for a group, food to share">Group dinner</button>
+          <button type="button" class="chip" data-ask="A late night bite and a drink">Late night</button>
+        </div>
+        <button type="submit" class="primary" id="go">Find three places</button>
+        <p class="error" id="askError" role="alert" hidden></p>
+      </form>
+      <p class="fine">We keep your ask and your pick, never your name. It makes the next suggestion better for everyone.</p>
+    </section>
+
+    <!-- Screen 2: three options -->
+    <section id="viewResults" hidden>
+      <p class="quote" id="quote"></p>
+      <div class="section-label">3 options · enough to choose, not enough to agonise</div>
+      <p class="notice" id="notice" hidden></p>
+      <div id="cards" class="cards"></div>
+      <button type="button" class="text-link" id="none">None of these</button>
+      <p class="fine" id="sourceNote"></p>
+    </section>
+
+    <!-- Screen 3: after the pick -->
+    <section id="viewChosen" hidden>
+      <div class="strip" id="strip">Tonight's sorted</div>
+      <div class="card" id="chosenCard"></div>
+      <p class="fine center">Your pick helps the next person with a similar ask.</p>
+      <button type="button" class="text-link" id="again">Ask again</button>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

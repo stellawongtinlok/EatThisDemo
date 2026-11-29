@@ -1,0 +1,1451 @@
+{
+ "note": "Sample set for development. Details were read from each restaurant's own website on 28 Nov 2026 by AI assistants and have not been confirmed by a person. Locations come from the Overture Maps places catalogue.",
+ "restaurants": [
+  {
+   "id": "63385f5e-6101-41ca-85e1-e0b91c57b793",
+   "name": "Loretta's Last Call",
+   "cuisine": "American",
+   "description": "Country bar serving Southern food, including hot chicken and brisket, with live music, line dancing and cocktails.",
+   "address": "1 Lansdowne St",
+   "town": "Boston",
+   "lat": 42.347263,
+   "lon": -71.094505,
+   "hours": {
+    "mon": [
+     "16:00-01:00"
+    ],
+    "tue": [
+     "16:00-01:00"
+    ],
+    "wed": [
+     "16:00-01:00"
+    ],
+    "thu": [
+     "16:00-01:00"
+    ],
+    "fri": [
+     "16:00-02:00"
+    ],
+    "sat": [
+     "10:30-02:00"
+    ],
+    "sun": [
+     "10:30-02:00"
+    ]
+   },
+   "hours_note": "Venue hours. Brunch Sat and Sun 10:30 to 16:00. Kitchen hours not stated.",
+   "mains_from": 13,
+   "mains_to": 20,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.lorettaslastcall.com/",
+   "photo": "https://api.getapexinsights.com/api/website/assets/cdn-or-proxy?url=https%3A%2F%2Fstorage.googleapis.com%2Fsw-web-content%2Fstatic-assets%2Florettas%2Fvenue_photo_1.jpg",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "19462c4c-72ae-4646-b337-9ea5c3fef691",
+   "name": "Dillon's",
+   "cuisine": "American",
+   "description": "Back Bay restaurant and bar serving American pub food, including burgers, pizzas and steak tips.",
+   "address": "955 Boylston St",
+   "town": "Boston",
+   "lat": 42.347904,
+   "lon": -71.085922,
+   "hours": {
+    "mon": [
+     "12:00-01:00"
+    ],
+    "tue": [
+     "12:00-01:00"
+    ],
+    "wed": [
+     "12:00-01:00"
+    ],
+    "thu": [
+     "12:00-02:00"
+    ],
+    "fri": [
+     "12:00-02:00"
+    ],
+    "sat": [
+     "11:00-02:00"
+    ],
+    "sun": [
+     "11:00-01:00"
+    ]
+   },
+   "hours_note": "Brunch Sat and Sun 11:00 to 14:00.",
+   "mains_from": 24,
+   "mains_to": 28,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.dillonsboston.com/location/dillons-restaurant-bar/",
+   "photo": "https://images.getbento.com/accounts/92d996560cd15a3f5da8f4eb2891bad6/mediausers/custom_fields_galleries/images/Ga5rwahR3KcaPSU92jMg_DSC_7466.jpg?w=1200&fit=crop&auto=compress,format&cs=origin&h=600",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "9dae912f-3cde-4bbe-97ca-1a794ee6bef1",
+   "name": "Shojo Cambridge",
+   "cuisine": "Asian fusion",
+   "description": "Central Square restaurant serving Asian fusion dishes, including bao, burgers, dumplings, noodles and fried rice.",
+   "address": "425 Massachusetts Ave, Unit 4B",
+   "town": "Cambridge",
+   "lat": 42.363655,
+   "lon": -71.100502,
+   "hours": {
+    "mon": [
+     "17:00-20:00"
+    ],
+    "tue": [
+     "11:00-20:00"
+    ],
+    "wed": [
+     "11:00-20:00"
+    ],
+    "thu": [
+     "11:00-21:00"
+    ],
+    "fri": [
+     "11:00-23:00"
+    ],
+    "sat": [
+     "11:00-23:00"
+    ],
+    "sun": [
+     "11:00-20:00"
+    ]
+   },
+   "hours_note": "Kitchen hours, calculated from the published venue hours by subtracting one hour from closing. Venue closes Mon/Tue/Wed/Sun 21:00, Thu 22:00, Fri/Sat 00:00.",
+   "mains_from": 12,
+   "mains_to": 20,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.shojocambridge.com/",
+   "photo": "https://images.squarespace-cdn.com/content/v1/63bf7044bb5ff56859bcb79d/16ac8113-b4ef-4264-a1ae-82256a1771f1/muralcambridgelanding.png",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "ea827bd4-7536-42e7-aff6-1ed46c10d3c4",
+   "name": "Areca Asian Bar",
+   "cuisine": "Asian fusion",
+   "description": "Asian restaurant and bar serving Japanese and Vietnamese dishes, including sushi, pho, rice bowls and soba.",
+   "address": "425 Cambridge St",
+   "town": "Cambridge",
+   "lat": 42.371643,
+   "lon": -71.083282,
+   "hours": {
+    "mon": [
+     "11:00-22:00"
+    ],
+    "tue": [
+     "11:00-22:00"
+    ],
+    "wed": [
+     "11:00-22:00"
+    ],
+    "thu": [
+     "11:00-22:00"
+    ],
+    "fri": [
+     "11:00-22:00"
+    ],
+    "sat": [
+     "11:00-22:00"
+    ],
+    "sun": [
+     "11:00-22:00"
+    ]
+   },
+   "hours_note": "Published venue hours. Kitchen cutoff not separately stated.",
+   "mains_from": 16.5,
+   "mains_to": 22.5,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.arecabar.com/",
+   "photo": "https://static.wixstatic.com/media/58e41c_79e9e0c2553d48c8aa5530ddcbd9e46e%7Emv2.jpg/v1/fit/w_2500,h_1330,al_c/58e41c_79e9e0c2553d48c8aa5530ddcbd9e46e%7Emv2.jpg",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "6c383619-39b8-40e0-bb5e-866b7cb9d51b",
+   "name": "M.j. O'connor's",
+   "cuisine": "Bar or pub",
+   "description": "Irish pub in the Park Plaza Hotel serving seafood, burgers, sandwiches and other comfort food.",
+   "address": "27 Columbus Ave",
+   "town": "Boston",
+   "lat": 42.351154,
+   "lon": -71.068954,
+   "hours": {
+    "mon": [
+     "11:30-22:00"
+    ],
+    "tue": [
+     "11:30-22:00"
+    ],
+    "wed": [
+     "11:30-22:00"
+    ],
+    "thu": [
+     "11:30-00:00"
+    ],
+    "fri": [
+     "11:30-00:00"
+    ],
+    "sat": [
+     "10:00-00:00"
+    ],
+    "sun": [
+     "10:00-22:00"
+    ]
+   },
+   "hours_note": "Kitchen hours. Bar closes 01:00 Sun-Wed, 02:00 Thu-Sat. Weekend brunch 10:00-14:00. Separate 2026 holiday exceptions: Nov 26 and Dec 25 closed; Dec 24 11:00-18:00.",
+   "mains_from": 16,
+   "mains_to": 32,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.mjoconnors.com/location/mj-oconnors-back-bay/",
+   "photo": "https://images.getbento.com/accounts/19147d23a90dba3b89bce72e89d63b48/media/images/59435MJs-60.jpg?w=1200&fit=crop&auto=compress,format&cs=origin&h=600",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "9e1c48cf-7357-4566-b769-a1a92e6eae2f",
+   "name": "BRED Bar - Kendall Square",
+   "cuisine": "Burgers",
+   "description": "Kendall Square burger restaurant and bar serving smoked burgers and Caribbean and Creole influenced food.",
+   "address": "730 Main St",
+   "town": "Cambridge",
+   "lat": 42.36293,
+   "lon": -71.095573,
+   "hours": {
+    "mon": [
+     "11:30-20:00"
+    ],
+    "tue": [
+     "11:30-21:00"
+    ],
+    "wed": [
+     "11:30-21:00"
+    ],
+    "thu": [
+     "11:30-22:00"
+    ],
+    "fri": [
+     "11:30-22:00"
+    ],
+    "sat": [
+     "16:00-22:00"
+    ],
+    "sun": []
+   },
+   "hours_note": "Published weekly hours. Kitchen closing time is not separately specified.",
+   "mains_from": 17,
+   "mains_to": 40,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.bredgourmet.com/location/kendall-square/",
+   "photo": "https://images.getbento.com/accounts/0b2b7d342481114f74ece0866e24fe0c/media/images/56682DSC_2617.jpg?w=1200&fit=crop&auto=compress,format&cs=origin&h=600",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "f789c9d5-c6f5-44e6-815d-766df0710db8",
+   "name": "Verveine Cafe & Bakery",
+   "cuisine": "Cafe / bakery",
+   "description": "Cambridge cafe and bakery serving breakfast dishes, sandwiches, salads and pastries.",
+   "address": "298 Massachusetts Ave",
+   "town": "Cambridge",
+   "lat": 42.362312,
+   "lon": -71.09864,
+   "hours": {
+    "mon": [],
+    "tue": [
+     "08:00-15:00"
+    ],
+    "wed": [
+     "08:00-15:00"
+    ],
+    "thu": [
+     "08:00-15:00"
+    ],
+    "fri": [
+     "08:00-15:00"
+    ],
+    "sat": [
+     "09:00-15:00"
+    ],
+    "sun": [
+     "09:00-15:00"
+    ]
+   },
+   "hours_note": "Regular weekly hours. The website holiday block is explicitly labelled 2025. Removed the draft's unsupported 2026 holiday dates.",
+   "mains_from": 15.75,
+   "mains_to": 18.5,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.verveinecafe.com/find-us",
+   "photo": "https://images.squarespace-cdn.com/content/v1/648cb21b30b0ec23ed29dfa5/b1c4381c-da0e-49a3-b464-e284a535fc83/Asset+9%402x.png?format=1500w",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "1f8b7d06-16f8-4231-b156-efca7d4a5c2c",
+   "name": "Rochambeau",
+   "cuisine": "French",
+   "description": "French brasserie in Back Bay with daily brunch, dinner, a bar and a steak-frites set menu.",
+   "address": "900 Boylston St",
+   "town": "Boston",
+   "lat": 42.348236,
+   "lon": -71.083435,
+   "hours": {
+    "mon": [
+     "10:00-15:00",
+     "16:00-22:00"
+    ],
+    "tue": [
+     "10:00-15:00",
+     "16:00-22:00"
+    ],
+    "wed": [
+     "10:00-15:00",
+     "16:00-22:00"
+    ],
+    "thu": [
+     "10:00-15:00",
+     "16:00-22:00"
+    ],
+    "fri": [
+     "10:00-15:00",
+     "16:00-23:00"
+    ],
+    "sat": [
+     "10:00-15:00",
+     "16:00-23:00"
+    ],
+    "sun": [
+     "10:00-15:00",
+     "16:00-21:00"
+    ]
+   },
+   "hours_note": "Food service: daily brunch 10:00-15:00, dinner from 16:00. Venue opens continuously; food between 15:00 and 16:00 is not confirmed.",
+   "mains_from": 28,
+   "mains_to": 58,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.rochambeauboston.com/",
+   "photo": "https://rochambeauboston.com/assets/thanksgiving-to-go-table-ai_thumb2560.jpg",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "fd78f39f-d80e-41d7-bcf0-192e3833830f",
+   "name": "Yoshida Omakase",
+   "cuisine": "Japanese",
+   "description": "Japanese omakase restaurant on Massachusetts Avenue offering a course-by-course sushi dinner.",
+   "address": "51 Massachusetts Ave",
+   "town": "Boston",
+   "lat": 42.349705,
+   "lon": -71.089211,
+   "hours": {
+    "mon": [
+     "17:30-22:30"
+    ],
+    "tue": [],
+    "wed": [
+     "17:30-22:30"
+    ],
+    "thu": [
+     "17:30-22:30"
+    ],
+    "fri": [
+     "17:30-22:30"
+    ],
+    "sat": [
+     "17:30-22:30"
+    ],
+    "sun": [
+     "17:30-22:30"
+    ]
+   },
+   "hours_note": "Published weekly hours. Kitchen closing time is not separately specified.",
+   "mains_from": null,
+   "mains_to": null,
+   "set_from": 300,
+   "set_to": 300,
+   "website": "https://www.yoshidaomakase.com/",
+   "photo": null,
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "9c25b628-021f-429b-bf1e-0ab0c13dc00c",
+   "name": "Seoul Restaurant",
+   "cuisine": "Korean / Japanese",
+   "description": "Korean restaurant serving traditional dishes, sushi and other Asian dishes, with catering and group bookings.",
+   "address": "156 Cambridge St",
+   "town": "Boston",
+   "lat": 42.360996,
+   "lon": -71.064651,
+   "hours": {
+    "mon": [
+     "11:30-22:00"
+    ],
+    "tue": [
+     "11:30-22:00"
+    ],
+    "wed": [
+     "11:30-22:00"
+    ],
+    "thu": [
+     "11:30-22:30"
+    ],
+    "fri": [
+     "11:30-22:30"
+    ],
+    "sat": [
+     "12:00-22:30"
+    ],
+    "sun": [
+     "12:00-22:00"
+    ]
+   },
+   "hours_note": "Current restaurant homepage schedule. Another restaurant-branded ordering site has implausible 00:30 weekend opening times; current homepage used.",
+   "mains_from": 12.99,
+   "mains_to": 25.5,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://seoulfoodboston.net/",
+   "photo": "https://static.spotapps.co/website_images/ab_websites/40696_website_v1/social.jpg",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "5e9b0a2c-5f8d-40a3-8b1f-091628604dc7",
+   "name": "Mex | Taqueria • Bar",
+   "cuisine": "Mexican",
+   "description": "Three-level Mexican restaurant with a dining room, lounge, tequila bar, terrace and rooftop deck.",
+   "address": "500 Technology Square",
+   "town": "Cambridge",
+   "lat": 42.363064,
+   "lon": -71.092682,
+   "hours": {
+    "mon": [],
+    "tue": [
+     "11:00-21:30"
+    ],
+    "wed": [
+     "11:00-21:30"
+    ],
+    "thu": [
+     "11:00-21:30"
+    ],
+    "fri": [
+     "11:00-21:30"
+    ],
+    "sat": [
+     "16:00-21:30"
+    ],
+    "sun": []
+   },
+   "hours_note": "Kitchen hours from the official restaurant site. Replaced generic swipeit.com website.",
+   "mains_from": 19,
+   "mains_to": 33,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.mexcambridge.com/",
+   "photo": "https://images.squarespace-cdn.com/content/v1/61d4e6cca2957b5f753283a2/e3ec0f43-dd1d-4d76-8750-a60b559d0f5a/Mex_Entry_0133.jpg",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "70081a62-ccab-4965-8d0a-a16441d13e90",
+   "name": "Casa Romero",
+   "cuisine": "Mexican",
+   "description": "Mexican restaurant operating since 1972, serving enchiladas, tacos, fajitas and tequila drinks.",
+   "address": "30 Gloucester St",
+   "town": "Boston",
+   "lat": 42.349468,
+   "lon": -71.084419,
+   "hours": {
+    "mon": [
+     "17:00-21:00"
+    ],
+    "tue": [
+     "17:00-21:00"
+    ],
+    "wed": [
+     "17:00-21:00"
+    ],
+    "thu": [
+     "17:00-21:00"
+    ],
+    "fri": [
+     "17:00-23:00"
+    ],
+    "sat": [
+     "12:00-23:00"
+    ],
+    "sun": [
+     "17:00-21:00"
+    ]
+   },
+   "hours_note": "Official Contact Us schedule. Saturday noon is written \"12:00 NN\" on the site.",
+   "mains_from": 23,
+   "mains_to": 40,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.casaromeroboston.com/",
+   "photo": "https://static.wixstatic.com/media/295ff9_572618618d634a31bb9574c5ce5811ec%7Emv2.jpg/v1/fit/w_2500,h_1330,al_c/295ff9_572618618d634a31bb9574c5ce5811ec%7Emv2.jpg",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "2f3ab813-b12a-4541-90ad-06f36f7805ec",
+   "name": "Pagu",
+   "cuisine": "Japanese / Spanish / Taiwanese",
+   "description": "Cambridge restaurant serving Japanese, Spanish and Taiwanese influenced dishes in a tapas-style sharing format.",
+   "address": "310 Massachusetts Ave",
+   "town": "Cambridge",
+   "lat": 42.36245,
+   "lon": -71.0989,
+   "hours": {
+    "mon": [
+     "17:00-21:00"
+    ],
+    "tue": [
+     "17:00-21:00"
+    ],
+    "wed": [
+     "17:00-21:00"
+    ],
+    "thu": [
+     "17:00-22:00"
+    ],
+    "fri": [
+     "17:00-22:00"
+    ],
+    "sat": [
+     "17:00-22:00"
+    ],
+    "sun": [
+     "17:00-21:00"
+    ]
+   },
+   "hours_note": "Published dinner hours, seven days weekly.",
+   "mains_from": null,
+   "mains_to": null,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://gopagu.com/",
+   "photo": "https://cdn.shopify.com/s/files/1/0569/3849/6069/files/home_banner_2.webp?v=1739321111",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "87d0388e-8df6-4734-b11c-adf8418fafd5",
+   "name": "Grill 23 & Bar",
+   "cuisine": "Steakhouse",
+   "description": "Steakhouse serving steak and seafood, with a wine list and private dining rooms.",
+   "address": "161 Berkeley St",
+   "town": "Boston",
+   "lat": 42.349438,
+   "lon": -71.071953,
+   "hours": {
+    "mon": [
+     "17:00-22:00"
+    ],
+    "tue": [
+     "17:00-22:00"
+    ],
+    "wed": [
+     "17:00-22:00"
+    ],
+    "thu": [
+     "17:00-22:00"
+    ],
+    "fri": [
+     "17:00-22:30"
+    ],
+    "sat": [
+     "17:00-22:30"
+    ],
+    "sun": [
+     "17:00-21:00"
+    ]
+   },
+   "hours_note": "Published weekly hours. Kitchen closing time is not separately specified.",
+   "mains_from": 38,
+   "mains_to": 325,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.grill23.com/",
+   "photo": "https://images.squarespace-cdn.com/content/v1/61a64f951fd4bc35a575dafa/572330e7-14fb-4d2c-85c8-d5f8f0b553ba/Grill_23+Stairs+with+Food+Runner.jpg",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "9e25591b-2ef9-4e92-a79a-489cc1a39e6a",
+   "name": "Pepper Sky's",
+   "cuisine": "Thai",
+   "description": "Thai restaurant serving made-to-order noodles, curries, fried rice and roasted duck.",
+   "address": "20 Pearl St",
+   "town": "Cambridge",
+   "lat": 42.364235,
+   "lon": -71.102974,
+   "hours": {
+    "mon": [
+     "11:00-14:00",
+     "15:00-21:30"
+    ],
+    "tue": [
+     "11:00-14:00",
+     "15:00-21:30"
+    ],
+    "wed": [
+     "11:00-14:00",
+     "15:00-21:30"
+    ],
+    "thu": [
+     "11:00-14:00",
+     "15:00-21:30"
+    ],
+    "fri": [
+     "11:00-14:00",
+     "15:00-21:30"
+    ],
+    "sat": [
+     "11:30-14:00",
+     "15:00-21:30"
+    ],
+    "sun": [
+     "11:30-21:30"
+    ]
+   },
+   "hours_note": "Prices are for the featured dishes on the home page, not a full range of mains.",
+   "mains_from": 14.5,
+   "mains_to": 23.95,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.pepper-skys.com/",
+   "photo": "https://www.blizzstatic.com/dynamicmedia/image/331/6ac030c64b53a.jpg",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "a7189d95-fb6e-474d-87e8-6a1178588a9e",
+   "name": "Sarma Restaurant",
+   "cuisine": "Mediterranean",
+   "description": "Mediterranean and Middle Eastern restaurant serving small plates for sharing, with bar and dining-room seating.",
+   "address": "249 Pearl St",
+   "town": "Somerville",
+   "lat": 42.388268,
+   "lon": -71.095467,
+   "hours": {
+    "mon": [
+     "17:30-22:00"
+    ],
+    "tue": [
+     "17:30-22:00"
+    ],
+    "wed": [
+     "17:30-22:00"
+    ],
+    "thu": [
+     "17:30-22:00"
+    ],
+    "fri": [
+     "17:30-23:00"
+    ],
+    "sat": [
+     "17:30-23:00"
+    ],
+    "sun": [
+     "17:30-22:00"
+    ]
+   },
+   "hours_note": "Dining room hours. The bar opens at 17:00 daily. Closed 24 to 28 Dec and 1 Jan. Plates priced $6 to $40; no separate main-dish section.",
+   "mains_from": null,
+   "mains_to": null,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.sarmarestaurant.com/",
+   "photo": "https://static1.squarespace.com/static/5d7101d5039ff20001e19d11/t/5d8f9c9fd434005026822f2b/1569692831040/menu.png",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "0f5252c1-c593-4138-9bce-f6f6ac04d57e",
+   "name": "Bar Vlaha",
+   "cuisine": "Greek",
+   "description": "Greek restaurant drawing on Central and Northern Greek cooking, with handmade pies, charcoal grilling and open-fire roasting.",
+   "address": "1653 Beacon St",
+   "town": "Brookline",
+   "lat": 42.33873,
+   "lon": -71.136566,
+   "hours": {
+    "mon": [
+     "16:00-23:00"
+    ],
+    "tue": [
+     "16:00-23:00"
+    ],
+    "wed": [
+     "16:00-23:00"
+    ],
+    "thu": [
+     "16:00-23:00"
+    ],
+    "fri": [
+     "16:00-23:00"
+    ],
+    "sat": [
+     "10:00-15:00",
+     "17:00-23:00"
+    ],
+    "sun": [
+     "10:00-15:00",
+     "17:00-23:00"
+    ]
+   },
+   "hours_note": "Brunch Sat and Sun 10:00 to 15:00.",
+   "mains_from": 28,
+   "mains_to": 62,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.barvlaha.com/",
+   "photo": "https://images.squarespace-cdn.com/content/v1/680a86e8f007ee45085f8607/c8ebf6a9-c6a5-4921-a6ae-871196f4f88a/BarVlaha-8.jpg",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "a5a1d700-0568-4da6-a939-047db2b84f8e",
+   "name": "Uni",
+   "cuisine": "Japanese",
+   "description": "Japanese restaurant serving sushi, sashimi and kitchen dishes, with nightly tasting and a la carte menus.",
+   "address": "370A Commonwealth Ave",
+   "town": "Boston",
+   "lat": 42.348675,
+   "lon": -71.088623,
+   "hours": {
+    "mon": [
+     "17:30-21:30"
+    ],
+    "tue": [
+     "17:30-21:30"
+    ],
+    "wed": [
+     "17:30-21:30"
+    ],
+    "thu": [
+     "17:30-21:30"
+    ],
+    "fri": [
+     "17:30-22:00"
+    ],
+    "sat": [
+     "17:30-22:00"
+    ],
+    "sun": [
+     "17:30-21:30"
+    ]
+   },
+   "hours_note": "Official current UNI Boston site, at 370A Commonwealth Ave.",
+   "mains_from": 25,
+   "mains_to": 54,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.uni-boston.com/",
+   "photo": "https://imagedelivery.net/aPDHOWLzkdlEAMvg3YLQug/production-rbntpi13ura7ve3z00r32rp48rn8/large",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "b52bd560-80b6-41a9-a93b-58a803fd99a7",
+   "name": "La Padrona Boston",
+   "cuisine": "Italian",
+   "description": "Regional Italian restaurant with pasta, seafood and meat dishes, a bar and private dining.",
+   "address": "38 Trinity Pl",
+   "town": "Boston",
+   "lat": 42.348362,
+   "lon": -71.075188,
+   "hours": {
+    "mon": [
+     "17:00-22:00"
+    ],
+    "tue": [
+     "17:00-22:00"
+    ],
+    "wed": [
+     "17:00-22:00"
+    ],
+    "thu": [
+     "17:00-23:00"
+    ],
+    "fri": [
+     "17:00-23:00"
+    ],
+    "sat": [
+     "17:00-23:00"
+    ],
+    "sun": [
+     "17:00-22:00"
+    ]
+   },
+   "hours_note": "Dinner service hours. The bar and lounge stay open an hour later.",
+   "mains_from": 34,
+   "mains_to": 72,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.lapadronaboston.com/contact",
+   "photo": "https://static.wixstatic.com/media/ef065a_a0838256ab614abc947abffbf4fdb2ab%7Emv2.jpg/v1/fit/w_2500,h_1330,al_c/ef065a_a0838256ab614abc947abffbf4fdb2ab%7Emv2.jpg",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "fd38d08d-533c-4d65-8d01-42b44bcbf20d",
+   "name": "Mahaniyom",
+   "cuisine": "Thai",
+   "description": "Thai tapas bar serving sharing plates, curries, noodles and rice dishes, with cocktails.",
+   "address": "236 Washington St",
+   "town": "Brookline",
+   "lat": 42.332649,
+   "lon": -71.118896,
+   "hours": {
+    "mon": [
+     "11:30-14:00",
+     "16:00-22:00"
+    ],
+    "tue": [],
+    "wed": [
+     "11:30-14:00",
+     "16:00-22:00"
+    ],
+    "thu": [
+     "11:30-14:00",
+     "16:00-22:00"
+    ],
+    "fri": [
+     "11:30-14:00",
+     "16:00-23:00"
+    ],
+    "sat": [
+     "11:30-14:00",
+     "16:00-23:00"
+    ],
+    "sun": [
+     "12:00-14:00",
+     "16:00-22:00"
+    ]
+   },
+   "hours_note": "Published weekly hours. Kitchen closing time is not separately specified.",
+   "mains_from": 19,
+   "mains_to": 45,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.mahaniyomboston.com/",
+   "photo": null,
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "309ff10b-ca08-4238-9b97-2f2de0d40643",
+   "name": "Pammy's",
+   "cuisine": "American",
+   "description": "New American restaurant influenced by Italian trattorias, with a fireplace and communal table.",
+   "address": "928 Massachusetts Ave",
+   "town": "Cambridge",
+   "lat": 42.368469,
+   "lon": -71.109184,
+   "hours": {
+    "mon": [
+     "17:00-21:30"
+    ],
+    "tue": [
+     "17:00-21:30"
+    ],
+    "wed": [
+     "17:00-21:30"
+    ],
+    "thu": [
+     "17:00-21:30"
+    ],
+    "fri": [
+     "17:00-22:30"
+    ],
+    "sat": [
+     "17:00-22:30"
+    ],
+    "sun": []
+   },
+   "hours_note": "Set menu is $88 per person for three dishes; individual dishes are not priced. Bar last call is an hour later. Reservations for up to 5 people.",
+   "mains_from": null,
+   "mains_to": null,
+   "set_from": 88,
+   "set_to": 88,
+   "website": "https://www.pammyscambridge.com/",
+   "photo": "https://images.squarespace-cdn.com/content/v1/58c6b4ebcd0f68690f0f3392/1538942625978-GVWVD43TPAUO9642JOZ2/Final_2k_1T1A2828.jpg",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "ae1c42c7-6d17-4cc5-af6f-fc959717c990",
+   "name": "Kaia",
+   "cuisine": "Greek",
+   "description": "Coastal Greek restaurant serving seafood and sharing dishes, with Aegean wines, cocktails and a seasonal patio.",
+   "address": "370 Harrison Ave",
+   "town": "Boston",
+   "lat": 42.344135,
+   "lon": -71.063614,
+   "hours": {
+    "mon": [],
+    "tue": [
+     "17:00-23:00"
+    ],
+    "wed": [
+     "17:00-23:00"
+    ],
+    "thu": [
+     "17:00-23:00"
+    ],
+    "fri": [
+     "17:00-23:00"
+    ],
+    "sat": [
+     "17:00-23:00"
+    ],
+    "sun": []
+   },
+   "hours_note": "Bar open until 01:00.",
+   "mains_from": null,
+   "mains_to": null,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.kaiasouthend.com/",
+   "photo": "https://images.squarespace-cdn.com/content/v1/663e6ca8f7be6e1a0c4c31e4/596b2093-c853-4be2-bbb5-0752589086ef/Kaia_Spring2025+interior+.webp",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "e2bb1a16-6d77-4568-bea5-dab3c637eed7",
+   "name": "Somaek Korean",
+   "cuisine": "Korean",
+   "description": "Korean restaurant serving noodles, stews, grilled meat and fish, with three complimentary banchan per meal.",
+   "address": "11 Temple Place",
+   "town": "Boston",
+   "lat": 42.355247,
+   "lon": -71.062561,
+   "hours": {
+    "mon": [
+     "17:00-22:00"
+    ],
+    "tue": [
+     "12:00-15:00",
+     "17:00-22:00"
+    ],
+    "wed": [
+     "12:00-15:00",
+     "17:00-22:00"
+    ],
+    "thu": [
+     "12:00-15:00",
+     "17:00-22:00"
+    ],
+    "fri": [
+     "12:00-15:00",
+     "17:00-22:30"
+    ],
+    "sat": [
+     "12:00-15:00",
+     "17:00-22:30"
+    ],
+    "sun": []
+   },
+   "hours_note": "Food-service hours: lunch Tue-Sat 12:00-15:00; dinner Mon-Thu 17:00-22:00 and Fri-Sat 17:00-22:30. Sunday closed.",
+   "mains_from": 15,
+   "mains_to": 25,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.somaek.com/location/somaek/",
+   "photo": "https://images.getbento.com/accounts/454ea081a71f6f9367811dde7fac3b9e/media/images/IMG_6188.jpg?w=1000&fit=max&auto=compress,format&cs=origin&h=1000",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "1ae4faa5-d7b0-4413-8f9b-097950a76ab2",
+   "name": "Jiangnan Boston",
+   "cuisine": "Chinese",
+   "description": "Chinese restaurant serving Peking duck, soup dumplings, Sichuan-style dishes, seafood and wok-cooked dishes.",
+   "address": "177 Tremont St",
+   "town": "Boston",
+   "lat": 42.352955,
+   "lon": -71.064072,
+   "hours": {
+    "mon": [
+     "11:30-21:30"
+    ],
+    "tue": [
+     "11:30-21:30"
+    ],
+    "wed": [
+     "11:30-21:30"
+    ],
+    "thu": [
+     "11:30-21:30"
+    ],
+    "fri": [
+     "11:30-22:00"
+    ],
+    "sat": [
+     "11:30-22:00"
+    ],
+    "sun": [
+     "11:30-21:30"
+    ]
+   },
+   "hours_note": "Boston-specific official site at 177 Tremont St. Replaced the non-branch-specific catalogue link.",
+   "mains_from": 16.45,
+   "mains_to": 22.95,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://jiangnanboston.com/",
+   "photo": "https://jiangnanboston.com/pic/poster-optimized.jpg",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "4ba20201-f0a7-404c-bd09-5626e58b2f8f",
+   "name": "Fox & The Knife",
+   "cuisine": "Italian",
+   "description": "Italian restaurant and wine bar serving handmade pasta, antipasti and aperitivo drinks.",
+   "address": "28 W Broadway",
+   "town": "Boston",
+   "lat": 42.342632,
+   "lon": -71.056557,
+   "hours": {
+    "mon": [
+     "16:30-22:00"
+    ],
+    "tue": [
+     "16:30-22:00"
+    ],
+    "wed": [
+     "16:30-22:00"
+    ],
+    "thu": [
+     "16:30-22:00"
+    ],
+    "fri": [
+     "16:30-22:00"
+    ],
+    "sat": [
+     "16:30-22:00"
+    ],
+    "sun": [
+     "16:30-22:00"
+    ]
+   },
+   "hours_note": "Current homepage states Monday-Sunday 16:30-22:00. Removed older conflicting footer schedule from draft.",
+   "mains_from": 23,
+   "mains_to": 35,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.foxandtheknife.com/",
+   "photo": null,
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "d6ca9ba2-39b4-4045-8a6c-9355d76d62b8",
+   "name": "Neptune Oyster",
+   "cuisine": "Seafood",
+   "description": "North End raw bar and seafood restaurant serving oysters, lobster rolls and fish dishes. Walk-ins only.",
+   "address": "63 Salem St",
+   "town": "Boston",
+   "lat": 42.363266,
+   "lon": -71.056007,
+   "hours": {
+    "mon": [
+     "11:00-21:30"
+    ],
+    "tue": [
+     "11:00-21:30"
+    ],
+    "wed": [
+     "11:00-21:30"
+    ],
+    "thu": [
+     "11:00-21:30"
+    ],
+    "fri": [
+     "11:00-21:30"
+    ],
+    "sat": [
+     "11:00-22:30"
+    ],
+    "sun": [
+     "11:00-22:30"
+    ]
+   },
+   "hours_note": "Kitchen hours. Website groups days as weekdays and weekends; interpreted as Mon-Fri and Sat-Sun. Raw bar stays open another 30 minutes.",
+   "mains_from": 31,
+   "mains_to": 79,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.neptuneoyster.com/",
+   "photo": null,
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "c3475c3e-7e3e-461a-9b60-dcab8333a2b0",
+   "name": "La Royal",
+   "cuisine": "Peruvian",
+   "description": "Peruvian restaurant serving ceviche, causas and Peruvian-Chinese dishes, with pisco cocktails.",
+   "address": "221 Concord Ave",
+   "town": "Cambridge",
+   "lat": 42.382809,
+   "lon": -71.131607,
+   "hours": {
+    "mon": [
+     "17:00-22:00"
+    ],
+    "tue": [
+     "17:00-22:00"
+    ],
+    "wed": [
+     "17:00-22:00"
+    ],
+    "thu": [
+     "17:00-22:00"
+    ],
+    "fri": [
+     "17:00-23:00"
+    ],
+    "sat": [
+     "17:00-23:00"
+    ],
+    "sun": [
+     "17:00-21:00"
+    ]
+   },
+   "hours_note": "Dinner hours from the home page. Live jazz every Thursday. Prices are the main-dish section of the menu page.",
+   "mains_from": 25,
+   "mains_to": 39,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.laroyalcambridge.com/menu",
+   "photo": "https://images.squarespace-cdn.com/content/v1/60995542b7c9ab5f109bb618/2368bb13-8b1f-459f-b96c-cc1f4adcbfcd/220219_La+Royal+_Maria0704.jpg",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "473b8757-a4ba-49c8-959e-9aa86935178e",
+   "name": "Prima Boston",
+   "cuisine": "Italian steakhouse",
+   "description": "Italian steakhouse serving prime steaks, handmade pasta and brick-oven pizza, with brunch and a late-night menu.",
+   "address": "10 City Square",
+   "town": "Boston",
+   "lat": 42.372372,
+   "lon": -71.061569,
+   "hours": {
+    "mon": [
+     "16:00-22:00"
+    ],
+    "tue": [
+     "16:00-22:00"
+    ],
+    "wed": [
+     "16:00-22:00"
+    ],
+    "thu": [
+     "16:00-22:00"
+    ],
+    "fri": [
+     "12:00-22:00"
+    ],
+    "sat": [
+     "10:00-14:00",
+     "14:15-22:00"
+    ],
+    "sun": [
+     "10:00-14:00",
+     "14:15-22:00"
+    ]
+   },
+   "hours_note": "Main food service periods. Friday lunch from 12:00. Daily late-night menu 22:00-00:00; venue until 01:00. Weekend brunch ends 14:00, dinner begins 14:15.",
+   "mains_from": 25,
+   "mains_to": 125,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.primaboston.com/",
+   "photo": "https://irp.cdn-website.com/88b94f1c/dms3rep/multi/opt/home+open+graph-1920w.png",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "0712be97-d55c-4371-9c1c-f4a58dd5f416",
+   "name": "Row 34 - Cambridge",
+   "cuisine": "Seafood",
+   "description": "Kendall Square seafood restaurant serving oysters, fish dishes, lobster rolls and cocktails.",
+   "address": "314 Main St",
+   "town": "Cambridge",
+   "lat": 42.362259,
+   "lon": -71.086792,
+   "hours": {
+    "mon": [
+     "11:30-21:00"
+    ],
+    "tue": [
+     "11:30-22:00"
+    ],
+    "wed": [
+     "11:30-22:00"
+    ],
+    "thu": [
+     "11:30-22:00"
+    ],
+    "fri": [
+     "11:30-22:00"
+    ],
+    "sat": [
+     "11:30-22:00"
+    ],
+    "sun": [
+     "11:30-21:00"
+    ]
+   },
+   "hours_note": "Food-service hours. Drinks continue one hour later. Dinner price source is Cambridge menu dated Nov 23, 2026.",
+   "mains_from": 19,
+   "mains_to": 48,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.row34.com/location/row34-cambridge/",
+   "photo": "https://images.getbento.com/accounts/0458dfcde69e52599298b5a6f7714c1d/media/images/31425Cambridge_Hero_2.jpg?w=1200&fit=crop&auto=compress,format&cs=origin&h=600",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "7bd750af-0551-4622-a09f-0f088feb759c",
+   "name": "Mistral",
+   "cuisine": "French",
+   "description": "South End French Mediterranean restaurant inspired by the cooking of southern France.",
+   "address": "223 Columbus Ave",
+   "town": "Boston",
+   "lat": 42.348114,
+   "lon": -71.072693,
+   "hours": {
+    "mon": [
+     "17:30-20:30"
+    ],
+    "tue": [
+     "17:30-20:30"
+    ],
+    "wed": [
+     "17:30-20:30"
+    ],
+    "thu": [
+     "17:30-20:30"
+    ],
+    "fri": [
+     "17:30-21:30"
+    ],
+    "sat": [
+     "17:00-21:30"
+    ],
+    "sun": [
+     "17:30-20:00"
+    ]
+   },
+   "hours_note": "Dinner hours. The bar opens at 17:00 and closes about 30 minutes after the dining room.",
+   "mains_from": 28,
+   "mains_to": 105,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://mistralbistro.com/about-us/hours/",
+   "photo": "https://mistralbistro.com/wp-content/uploads/2024/06/hamburger.png",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "288f7594-93d9-4aa6-9cd4-07c38ef9d39a",
+   "name": "Saltie Girl",
+   "cuisine": "Seafood",
+   "description": "Seafood restaurant serving raw and cooked seafood, tinned fish, lobster rolls and cocktails.",
+   "address": "279 Dartmouth St",
+   "town": "Boston",
+   "lat": 42.351151,
+   "lon": -71.077621,
+   "hours": {
+    "mon": [
+     "11:00-22:00"
+    ],
+    "tue": [
+     "11:00-22:00"
+    ],
+    "wed": [
+     "11:00-22:00"
+    ],
+    "thu": [
+     "11:00-23:00"
+    ],
+    "fri": [
+     "11:00-23:00"
+    ],
+    "sat": [
+     "11:00-23:00"
+    ],
+    "sun": [
+     "11:00-22:00"
+    ]
+   },
+   "hours_note": "Boston location page: Sunday closes 22:00, corrected from 21:00. Weekend brunch 11:00-16:00.",
+   "mains_from": 26,
+   "mains_to": 49,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.saltiegirl.com/",
+   "photo": "https://images.getbento.com/accounts/6433e423da53120c1b3f037979634b85/media/images/99885SaltieGirl__BostonRound_AmericanMade.png?w=1200&fit=fill&auto=compress,format&cs=origin&h=600&bg=EDEDF1&pad=100",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "be53e424-429d-4e83-ba4b-6c66a590d3b4",
+   "name": "Puritan & Company",
+   "cuisine": "American",
+   "description": "New American restaurant with an oyster bar, private dining, Sunday brunch and a Sunday prime-rib dinner.",
+   "address": "1164-1166 Cambridge St",
+   "town": "Cambridge",
+   "lat": 42.37307,
+   "lon": -71.096825,
+   "hours": {
+    "mon": [
+     "17:00-21:00"
+    ],
+    "tue": [
+     "17:00-21:00"
+    ],
+    "wed": [
+     "17:00-21:00"
+    ],
+    "thu": [
+     "17:00-21:00"
+    ],
+    "fri": [
+     "17:00-22:00"
+    ],
+    "sat": [
+     "17:00-22:00"
+    ],
+    "sun": [
+     "10:30-14:00",
+     "17:00-21:00"
+    ]
+   },
+   "hours_note": "Official dinner and Sunday brunch hours. Sunday prime-rib dinner is offered from 17:00. Removed unverified $45 three-course claim.",
+   "mains_from": 34,
+   "mains_to": 48,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.puritancambridge.com/",
+   "photo": "https://images.squarespace-cdn.com/content/v1/5f9dda395cd59368c0baf5df/622e336f-29d9-42dd-9c08-17001c9efced/Untitled+design+%281%29.png?format=1500w",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "6b7215d0-2ea4-43fa-b950-7eb455d4657c",
+   "name": "Yvonne's",
+   "cuisine": "American",
+   "description": "Downtown supper club serving globally influenced sharing plates, pitas and larger dishes for groups.",
+   "address": "2 Winter Pl",
+   "town": "Boston",
+   "lat": 42.355537,
+   "lon": -71.061378,
+   "hours": {
+    "mon": [
+     "17:00-23:00"
+    ],
+    "tue": [
+     "17:00-23:00"
+    ],
+    "wed": [
+     "17:00-23:00"
+    ],
+    "thu": [
+     "17:00-23:00"
+    ],
+    "fri": [
+     "16:00-23:00"
+    ],
+    "sat": [
+     "16:00-23:00"
+    ],
+    "sun": [
+     "17:00-23:00"
+    ]
+   },
+   "hours_note": "Supper service. Sunday venue opens 16:00, food from 17:00. Venue until 01:00 Sun-Thu and 02:00 Fri-Sat.",
+   "mains_from": null,
+   "mains_to": null,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.yvonnesboston.com/location/yvonnes-boston/",
+   "photo": "https://images.getbento.com/accounts/7c92cd8af75d593d46054390803e6f98/media/images/14015Supper_Club_1_2.jpg?w=1200&fit=crop&auto=compress,format&cs=origin&h=600",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "630d2f8d-a8db-4e12-87db-f8e99759db4a",
+   "name": "Eastern Standard Kitchen and Drinks",
+   "cuisine": "American",
+   "description": "American brasserie serving lunch, dinner, weekend brunch and a midday menu, with a cocktail bar.",
+   "address": "775 Beacon St",
+   "town": "Boston",
+   "lat": 42.347523,
+   "lon": -71.101379,
+   "hours": {
+    "mon": [
+     "11:30-22:00"
+    ],
+    "tue": [
+     "11:30-22:00"
+    ],
+    "wed": [
+     "11:30-22:00"
+    ],
+    "thu": [
+     "11:30-22:00"
+    ],
+    "fri": [
+     "11:30-23:00"
+    ],
+    "sat": [
+     "11:00-23:00"
+    ],
+    "sun": [
+     "11:00-20:00"
+    ]
+   },
+   "hours_note": "Food-service hours. Lunch/brunch until 15:00; limited midday menu 15:00-16:00. Bar closes one hour after listed times.",
+   "mains_from": 29,
+   "mains_to": 72,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.easternstandardboston.com/location/hours/",
+   "photo": "https://images.getbento.com/accounts/e34bb88b91e87e5658580bcbae1e77bd/media/images/SCM04284.jpg?w=1000&fit=max&auto=compress,format&cs=origin&h=1000",
+   "checked": "2026-11-28"
+  },
+  {
+   "id": "915302cc-c675-44ea-b7fc-ac515f4a9bd8",
+   "name": "Woods Hill Pier 4",
+   "cuisine": "American",
+   "description": "Seaport restaurant using farm-sourced meat, seafood, raw-milk cheeses and organic produce, with harbor views.",
+   "address": "300 Pier 4 Blvd",
+   "town": "Boston",
+   "lat": 42.352592,
+   "lon": -71.042542,
+   "hours": {
+    "mon": [
+     "17:00-21:00"
+    ],
+    "tue": [
+     "17:00-21:00"
+    ],
+    "wed": [
+     "17:00-21:00"
+    ],
+    "thu": [
+     "17:00-21:00"
+    ],
+    "fri": [
+     "17:00-21:30"
+    ],
+    "sat": [
+     "11:00-14:30",
+     "16:30-21:30"
+    ],
+    "sun": [
+     "11:00-14:30",
+     "16:30-20:30"
+    ]
+   },
+   "hours_note": "Dinner and weekend brunch periods. Official address is 300 Pier 4 Blvd; catalogue retail-space suffix not confirmed.",
+   "mains_from": 23,
+   "mains_to": 52,
+   "set_from": null,
+   "set_to": null,
+   "website": "https://www.woodshillpier4.com/",
+   "photo": "https://images.squarespace-cdn.com/content/v1/5c9a7473a09a7e2becf18ce6/1573250707973-2NU0MRJ7X4XBIKS7DOVB/home-carousel-2.jpg",
+   "checked": "2026-11-28"
+  }
+ ]
+}

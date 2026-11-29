@@ -1,0 +1,69 @@
+// POST /api/recommend
+// Body: { ask, day (0 = Monday), minutes (from midnight), lat, lon, area, party }
+// Returns up to three restaurants in shuffled order.
+const crypto = require('crypto');
+const { interpret } = require('../lib/interpret');
+const { rank } = require('../lib/rank');
+const memory = require('../lib/memory');
+const source = require('../lib/sources/sample');
+
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const j = crypto.randomInt(i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+module.exports = async (req, res) => {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST.' });
+  const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+  const ask = String(b.ask || '').slice(0, 300).trim();
+  const day = Number(b.day);
+  const minutes = Number(b.minutes);
+  const lat = Number(b.lat);
+  const lon = Number(b.lon);
+  const party = Math.min(20, Math.max(1, Number(b.party) || 2));
+  if (!ask) return res.status(400).json({ error: 'Tell us what you are in the mood for.' });
+  if (!(day >= 0 && day <= 6) || !(minutes >= 0 && minutes < 1440)) return res.status(400).json({ error: 'Pick a day and time.' });
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return res.status(400).json({ error: 'Pick where to search.' });
+
+  const started = Date.now();
+  const q = interpret(ask, party);
+  const picks = await memory.picksForTags(q.tags);
+  const candidates = await source.getCandidates({ lat, lon });
+  const ranked = rank(candidates, { ...q, day, minutes, origin: { lat, lon }, picks });
+
+  const results = shuffle(ranked.top).map((x) => ({
+    id: x.r.id,
+    name: x.r.name,
+    cuisine: x.r.cuisine,
+    description: x.r.description,
+    why: x.why,
+    walk_min: x.walk,
+    price_text: x.priceText,
+    open_text: x.openText,
+    address: `${x.r.address}, ${x.r.town}`,
+    photo: x.r.photo,
+    website: x.r.website,
+    maps_url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${x.r.name} ${x.r.address} ${x.r.town}`)}`,
+    picked_by: x.people,
+  }));
+
+  let message = null;
+  if (results.length === 0) message = 'Nothing open and close by for that time. Try another area or time.';
+  else if (results.length < 3) message = `Only ${results.length} fit. We would rather show fewer than pad the list.`;
+
+  return res.status(200).json({
+    request_id: crypto.randomUUID(),
+    source: source.name,
+    source_note: source.note,
+    interpreted: { cuisines: q.cuisines, tags: q.tags, budget: q.budget, method: q.method },
+    results,
+    shown: results.map((r) => r.id),
+    counts: { considered: candidates.length, eligible: ranked.eligibleCount, dropped: ranked.dropped },
+    ms: Date.now() - started,
+    message,
+  });
+};
