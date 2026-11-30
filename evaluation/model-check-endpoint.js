@@ -1,6 +1,7 @@
+// NOT DEPLOYED. Kept as a record of how the 30 Nov model comparison was run.
 // TEMPORARY, evaluation only: the same request read by the smaller and the larger model,
 // reported AFTER the app's own checks have run. GET /api/modelcheck?n=0..14  Nothing is saved as a pick.
-const recommend = require('./recommend');
+const recommend = require('../api/recommend');
 const CASES = [
   'chinese food',
   'I am meeting two classmates after lectures and we want dinner that we can share. Please find Lebanese food under $30 each before drinks; we do not want a takeaway counter.',
