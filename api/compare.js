@@ -17,12 +17,14 @@ const CASES = [
   ['brunch with bottomless mimosas', 'backbay', 6, 660, 'walk', 4],
 ];
 const run = async (body) => { let out = null; const res = { status() { return this; }, json(b) { out = b; return this; } }; await recommend({ method: 'POST', body }, res); return out; };
-const view = (o) => (!o || !o.results ? { error: o } : { sent_to_google: o.counts.search_text, found: o.counts.considered, eligible: o.counts.eligible, source: o.source, note: o.message ? o.message.slice(0, 90) : null, shown: o.results.map((r) => `${r.name} (${r.cuisine})`).sort() });
+const view = (o) => (!o || !o.results ? { error: o } : { request_read_by: o.model.interpret === 'ok' ? 'model' : `FALLBACK (${o.model.interpret})`, ms: o.ms, sent_to_google: o.counts.search_text, found: o.counts.considered, eligible: o.counts.eligible, source: o.source, note: o.message ? o.message.slice(0, 90) : null, shown: o.results.map((r) => `${r.name} (${r.cuisine})`).sort() });
 module.exports = async (req, res) => {
   const c = CASES[Number((req.query || {}).n)];
   if (!c) return res.status(400).json({ error: 'n must be 0 to 9' });
   const [ask, place, day, minutes, travel, party] = c;
   const body = { ask, day, minutes, lat: P[place][0], lon: P[place][1], area: place, party, travel, visitor: 'TEST-COMPARE' };
-  const [a, b] = await Promise.all([run({ ...body, search_mode: 'own' }), run({ ...body, search_mode: 'rewrite' })]);
+  // One after the other, so the two runs do not compete for the language model.
+  const a = await run({ ...body, search_mode: 'own' });
+  const b = await run({ ...body, search_mode: 'rewrite' });
   return res.status(200).json({ n: Number(req.query.n) + 1, A_own_words: view(a), B_model_rewrite: view(b) });
 };
