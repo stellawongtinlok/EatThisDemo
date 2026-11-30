@@ -55,6 +55,8 @@ module.exports = async (req, res) => {
     catch (e) { model.interpret = `fallback (${e.message})`; }
   }
   const said = ask.toLowerCase();
+  // A distance only counts if the request states one; the model must not invent a radius.
+  if (!/\d\s*(mi|mile|miles|km|kilomet|block)/.test(said)) q.radiusKm = null;
   q.cuisines = q.cuisines.filter((c) => said.includes(c.toLowerCase()) || (CUISINE_WORDS[c] || []).some((w) => said.includes(w)));
   const visitor = String(b.visitor || '').slice(0, 64) || null;
   // Live data first. If Google is unavailable, over its daily limit or finds nothing, use the sample set.
@@ -135,7 +137,7 @@ module.exports = async (req, res) => {
     source: source.name,
     source_note: source.note || null,
     place_name: placeName,
-    interpreted: { cuisines: q.cuisines, tags: q.tags, budget: q.budget, keywords: q.keywords, search: q.search || null, radius_km: q.radiusKm || null, cannot: q.cannot || [], method: q.method },
+    interpreted: { cuisines: q.cuisines, tags: q.tags, budget: q.budget, keywords: q.keywords, search: q.search || null, radius_km: q.radiusKm || null, reach_km: q.reachKm || null, cannot: q.cannot || [], method: q.method },
     model,
     results,
     shown: results.map((r) => r.id),

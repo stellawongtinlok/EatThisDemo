@@ -110,7 +110,9 @@ async function modelChecks() {
   assert.equal(r.body.interpreted.method, 'model');
   assert.deepEqual(r.body.interpreted.cuisines, ['Thai'], 'cuisines outside the list are dropped');
   assert.deepEqual(r.body.interpreted.cannot, ['table availability']);
-  assert.ok(Math.abs(r.body.interpreted.radius_km - 8.045) < 0.01);
+  assert.equal(r.body.interpreted.radius_km, null, 'a distance the request never stated is ignored');
+  const far = await call(recommend, { ...body, ask: 'pad thai, cheap, within 5 miles' });
+  assert.ok(Math.abs(far.body.interpreted.radius_km - 8.045) < 0.01);
   assert.ok(/can't check table availability/.test(r.body.message));
   assert.ok(r.body.results.length >= 1 && r.body.results.every((x) => x.cuisine === 'Thai'), 'asked for Thai: only Thai places are shown, even if that means fewer than three');
   // A request with no cuisine named, to get three cards for the reasons check.
