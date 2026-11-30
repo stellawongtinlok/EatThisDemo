@@ -33,6 +33,9 @@ assert.equal(out.top.find((x) => x.r.id === 'rock').conflicts.length, 0, 'the sa
 out = rank([mk('sb', 'Sports bar'), mk('p1', 'Pizza'), mk('p2', 'Pizza'), mk('p3', 'Pizza')], { ...base, avoid: ['sports bar'] });
 assert.ok(!ids(out).includes('sb'), 'something the person said to avoid is not shown when alternatives exist');
 
+out = rank([mk('reg', 'Pizza', { description: 'Circa-1926 local chain for thin-crust pizzas.' }), mk('p1', 'Pizza'), mk('p2', 'Pizza'), mk('p3', 'Pizza')], { ...base, avoid: ['chains'] });
+assert.ok(!ids(out).includes('reg'), '"no chains" catches a listing that calls itself a chain');
+
 // 3. A stated budget: a range starting above it is a conflict; a range inside it is evidence for; unknown is neither.
 const dear = mk('dear', 'Italian', { mains_from: 30, mains_to: 80 });
 const fits = mk('fits', 'Italian', { mains_from: 10, mains_to: 20 });
