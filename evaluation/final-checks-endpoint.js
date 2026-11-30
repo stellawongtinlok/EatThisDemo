@@ -1,5 +1,6 @@
+// NOT DEPLOYED. Kept as a record of how the final six checks of 30 Nov were run.
 // TEMPORARY: the six checks run on 30 Nov after the second-search rule was added. Nothing is saved as a pick.
-const recommend = require('./recommend');
+const recommend = require('../api/recommend');
 const P = { sloan: [42.3609, -71.0842], central: [42.3655, -71.1038], harvard: [42.3736, -71.119], backbay: [42.3496, -71.0776] };
 const T = 'I want a quiet place for a first date where we can actually hear each other. Turkish food would be lovely and I can spend up to $40 each on food. Please do not send us to a sports bar.';
 const CASES = [
