@@ -1,8 +1,9 @@
+// NOT DEPLOYED. Kept as a record of how the 29 Nov checks were run. It was served from /api for the run, then removed.
 // TEMPORARY memory test. Every record it writes has a visitor code starting "TEST-MEM-" and area "TEST",
 // and step 5 deletes exactly those records. GET /api/memtest?step=1..5[&target=<place id>]
 const crypto = require('crypto');
-const recommend = require('./recommend');
-const choose = require('./choose');
+const recommend = require('../api/recommend');
+const choose = require('../api/choose');
 
 const KEY = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const BASE = (process.env.SUPABASE_URL || '').trim().replace(/\/rest\/v1\/?$/, '').replace(/\/+$/, '');

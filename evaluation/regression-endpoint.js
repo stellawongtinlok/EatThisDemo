@@ -1,6 +1,7 @@
+// NOT DEPLOYED. Kept as a record of how the 29 Nov checks were run. It was served from /api for the run, then removed.
 // TEMPORARY regression run: the fifteen requests from the independent test of 29 Nov, same settings.
 // GET /api/trial?n=0..14  Nothing is saved.
-const recommend = require('./recommend');
+const recommend = require('../api/recommend');
 const P = { sloan: [42.3609, -71.0842], kendall: [42.3625, -71.0862], central: [42.3655, -71.1038], harvard: [42.3736, -71.119], backbay: [42.3496, -71.0776], northend: [42.3647, -71.0542], seaport: [42.3519, -71.0446] };
 const CASES = [
   ['I am meeting two classmates after lectures and we want dinner that we can share. Please find Lebanese food under $30 each before drinks; we do not want a takeaway counter.', 'central', 1, 1140, 'walk', 3],

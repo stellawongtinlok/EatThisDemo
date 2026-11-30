@@ -6,12 +6,12 @@ Say what you are in the mood for and get three places to eat that are open and c
 
 ## How it works
 
-1. **Ask.** The user types a request and sets when, where and how many people.
-2. **Read the request** (`lib/llm.js`, with `lib/interpret.js` as the fallback). A hosted open-weight model (`openai/gpt-oss-20b` on Groq by default) turns the request into tags: cuisines, occasion, budget, named dishes. Its output is constrained to a fixed schema. If the model is slow or unavailable, keyword matching does the same job.
-3. **Get candidates** (`lib/sources/`). `google.js` asks Google Places API (New) for up to 20 restaurants near the chosen location, with opening hours, price range and one photo each. `sample.js` returns a fixed file in the same shape and is used when Google is unavailable, over its daily quota, or returns nothing.
-4. **Filter and rank in code** (`lib/rank.js`). Places that are closed at the requested time, about to close, or more than about 1.25 miles away (roughly a 30 minute walk) are removed. The rest are scored on fit and distance, plus a small capped boost for restaurants that earlier users picked for similar requests (`lib/memory.js`). Two requests count as similar when they share at least two of their cuisines and tags. Picks are counted per person, a person's own earlier picks are ignored, and the boost stops growing after three people. No model is trained: this is retrieval over stored choices.
+1. **Ask.** The user types a request and sets when, where, how many people, and whether they are walking (about 2 km) or driving or taking transit (about 8 km).
+2. **Read the request** (`lib/llm.js`, with `lib/interpret.js` as the fallback, then checks in `api/recommend.js`). A hosted open-weight model (`openai/gpt-oss-20b` on Groq by default, temperature 0) turns the request into: cuisines (any cuisine), occasion tags, budget, named dishes, things to avoid, a rewritten search for Google, and a list of things the app cannot check (table availability, waits, parking, noise, dietary needs, step-free access, whether a place is a chain). Code then checks the model's output against the person's own words: a cuisine or a distance counts only if the request states it; anything stated in the negative ("no burgers", "not a sports bar") is removed from what is wanted; a bar or cafe is assumed only if the request says so; and a dollar amount per person is read by code.
+3. **Get candidates** (`lib/sources/`). `google.js` sends the rewritten search to Google Places API (New) Text Search, restricted to the walking or driving range, and gets up to 20 places with hours, price range, rating and one photo each. If that finds fewer than five, the person's own words are searched as well. If Google answers with nothing, the page says no match was found. If Google fails or is over its daily limit, `sample.js` supplies a fixed backup list of 35 restaurants and the page says so.
+4. **Filter and rank in code** (`lib/rank.js`). Places that are closed at the requested time, closing within 75 minutes, or out of range are removed. If a cuisine or kind of place was asked for, only places with evidence of it are kept (Google's label or types, or the place's own name or Google's description; a bar or cafe needs the label); if none have it, the nearest alternatives are shown and labelled as not matches. The rest are scored with hand-set weights on Google's order of relevance, named dishes, rating, price fit, distance and earlier users' picks. A place with known conflicting evidence (its listing mentions something the person said to avoid, describes live music or sport on TV when quiet was asked for, or has a price range starting above a stated budget) is penalised, gets no lift from earlier picks, and is shown only if fewer than three other places fit. One branch per chain is shown.
 5. **Write the reasons** (`api/reasons.js`, `lib/llm.js`). This runs as a second request after the cards are on screen, so the slowest step does not delay the results; the facts it uses are signed by the server so they cannot be altered on the way. The model gets only the facts of the three restaurants already chosen and writes one line each. A reason is discarded if it contains any digit (prices, times and distances are put on the card by code, never by the model), and the card then shows the plain description instead.
-6. **Show three, in shuffled order**, with "None of these" as an option. Shuffling stops position on screen from biasing which one gets picked.
+6. **Show three, in shuffled order**, with two separate controls underneath: "None of these suit me", which is saved, and "Just edit my request", which saves nothing. Shuffling stops position on screen from biasing which one gets picked.
 7. **Record the pick** (`api/choose.js`): the request text, its tags, the general area, the three restaurants shown and their order, and the choice, in one database table. Each browser carries a random code so that picks can be counted per person. No name, email or precise location is stored.
 
 The language model reads requests and writes the one-line reasons. It does not decide which restaurants are shown and it is not the source of any fact on a card.
@@ -24,6 +24,7 @@ api/           endpoints: recommend, reasons, choose, photo, feedback
 lib/           hours, distance, request reading, ranking, memory, data sources
 data/          the sample restaurants
 test/          checks (npm test) and a local preview server
+evaluation/    record of the checks run before the study, and the scripts used
 ```
 
 ## Run it
@@ -66,3 +67,10 @@ Using the site is voluntary. When someone picks a restaurant or chooses none, on
 - The ranking weights were set by hand and are frozen for the evaluation.
 - The memory adapts suggestions to what earlier users chose. Whether that improves them has not been shown yet.
 - No allergy or dietary safety information is given, and none should be inferred.
+
+## Study version
+
+The version used for the classmate study is tagged `study-v1`. Matching rules, weights and prompts do not
+change during the study except for blocking bugs, and any such change is recorded in `CHANGES.md`.
+The checks run before the freeze (a code review, a re-run of an independent tester's fifteen requests,
+and a test of the shared memory) are in `evaluation/2026-11-29-checks.md`. Run `npm test` for the automated checks.
