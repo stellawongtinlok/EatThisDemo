@@ -11,7 +11,7 @@ const ASK = 'ethiopian food, injera to share';
 const WHERE = { lat: 42.3736, lon: -71.119, area: 'TEST', party: 2, travel: 'drive' }; // Harvard Square, driving
 const run = async (handler, body) => { let out = null; const res = { status() { return this; }, json(b) { out = b; return this; } }; await handler({ method: 'POST', body }, res); return out; };
 const rec = (visitor, extra = {}) => run(recommend, { ask: ASK, day: 5, minutes: 18 * 60, ...WHERE, visitor: V(visitor), ...extra });
-const vote = (visitor, r, choice) => run(choose, { request_id: crypto.randomUUID(), visitor: V(visitor), choice, shown: r.shown, ask: ASK, tags: r.interpreted.tags, cuisines: r.interpreted.cuisines, area: 'TEST', party: 2, day: 5, minutes: 1080, source: r.source, memory_on: r.memory_on, memory_changed: r.memory_changed, memory_hits: r.memory_hits });
+const vote = (visitor, r, choice) => run(choose, { request_id: crypto.randomUUID(), visitor: V(visitor), choice, shown: choice === 'none' || r.shown.includes(choice) ? r.shown : [choice], ask: ASK, tags: r.interpreted.tags, cuisines: r.interpreted.cuisines, area: 'TEST', party: 2, day: 5, minutes: 1080, source: r.source, memory_on: r.memory_on, memory_changed: r.memory_changed, memory_hits: r.memory_hits });
 const wipe = async () => {
   const resp = await fetch(`${BASE}/rest/v1/picks?visitor=like.TEST-MEM-*`, { method: 'DELETE', headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, Prefer: 'return=representation' } });
   const rows = resp.ok ? await resp.json() : [];
