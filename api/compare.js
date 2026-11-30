@@ -24,7 +24,8 @@ module.exports = async (req, res) => {
   const [ask, place, day, minutes, travel, party] = c;
   const body = { ask, day, minutes, lat: P[place][0], lon: P[place][1], area: place, party, travel, visitor: 'TEST-COMPARE' };
   // One after the other, so the two runs do not compete for the language model.
-  const a = await run({ ...body, search_mode: 'own' });
-  const b = await run({ ...body, search_mode: 'rewrite' });
+  let a; let b;
+  if ((req.query || {}).par) [a, b] = await Promise.all([run({ ...body, search_mode: 'own' }), run({ ...body, search_mode: 'rewrite' })]); // diagnostic: both at the same moment
+  else { a = await run({ ...body, search_mode: 'own' }); b = await run({ ...body, search_mode: 'rewrite' }); }
   return res.status(200).json({ n: Number(req.query.n) + 1, A_own_words: view(a), B_model_rewrite: view(b) });
 };
