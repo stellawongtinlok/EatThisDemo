@@ -43,3 +43,7 @@ The independent reviewer's scores (29 and 30 November) describe the version befo
 ## Later the same day
 
 The preference became a rule of order: places that have the food and are a bar (or cafe) are shown before any place that only has the food, and food-only places fill the list only when fewer than three are both. The live check is recorded below.
+
+| Request | Where | Shown | Why each was shown |
+|---|---|---|---|
+| i want a nice steak dinner at a bar with a cocktail | MIT Sloan, Friday 7 pm, walking | Grill 23 & Bar, The Capital Grille, The Banks Seafood and Steak | All three: Google lists it as a bar, the listing mentions steak, and Google says it serves cocktails. Seven places had evidence of steak; these three are also bars. |
