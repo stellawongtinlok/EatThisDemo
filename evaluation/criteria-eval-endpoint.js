@@ -1,6 +1,7 @@
+// NOT DEPLOYED. Served from /api only while the criteria evaluation runs, then removed.
 // TEMPORARY. Scores twenty fixed requests against a written answer key, for the app and for a plain Google search.
 // GET /api/evalrun?from=0&to=1  Nothing is saved.
-const recommend = require('./recommend');
+const recommend = require('../api/recommend');
 const google = require('../lib/sources/google');
 const { statusAt } = require('../lib/hours');
 const { km } = require('../lib/geo');
