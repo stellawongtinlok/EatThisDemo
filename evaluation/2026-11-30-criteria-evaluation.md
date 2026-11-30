@@ -32,6 +32,7 @@ All scoring is done by code from the answer key, not by a person's judgment and 
 
 | Criterion | The app | Plain Google search |
 |---|---|---|
+| Usable: of the 16 requests with something specific to match, those where all three results had evidence, were open and in reach, and broke no exclusion | 13 of 16 | 8 of 16 |
 | Understands | 19 of 20 requests read correctly | does not read the request |
 | Available | 0 of 54 places shown were closed or out of reach | 7 of 49 (6 closed or closing soon, 1 out of reach) |
 | Relevant | 41 of 48 places shown had evidence | 35 of 43 |
@@ -41,6 +42,8 @@ All scoring is done by code from the answer key, not by a person's judgment and 
 | Fast | 0.7 to 1.7 seconds, middle value 1.1 | 0.2 to 0.7 seconds, middle value 0.5 |
 
 ## What the numbers say
+
+- The combined measure is the one closest to what the app promises, three places a diner can act on. It was added after the run, from the same per-request results, and is not an extra test. The app missed on Lebanese (alternatives only), bagels (two of three) and the fried chicken sandwich. Plain Google missed on those and on late-night dumplings (all closed), Indian, the French bakery, the Italian request (one place out of reach) and steak at a bar.
 
 - On relevance the app and a plain Google search are close (85 percent against 81 percent of places shown).
 - The app never showed a closed place. For "Late-night dumplings and scallion pancakes" at 11 pm, all three
