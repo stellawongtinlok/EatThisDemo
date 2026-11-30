@@ -31,6 +31,8 @@ module.exports = async (req, res) => {
   let placeName = null;
   const party = Math.min(20, Math.max(1, Number(b.party) || 2));
   const travel = b.travel === 'drive' ? 'drive' : 'walk';
+  // Evaluation only: send Google just the person's own words, or just the model's rewrite. Normal use sends neither value.
+  const searchMode = b.search_mode === 'own' || b.search_mode === 'rewrite' ? b.search_mode : undefined;
   if (!ask) return res.status(400).json({ error: 'Tell us what you are in the mood for.' });
   if (!(day >= 0 && day <= 6) || !(minutes >= 0 && minutes < 1440)) return res.status(400).json({ error: 'Pick a day and time.' });
   // A typed place is looked up first.
@@ -100,7 +102,7 @@ module.exports = async (req, res) => {
   let source = sample;
   const live = async () => {
     if (!google.available()) return null;
-    try { const found = await google.getCandidates({ lat, lon, q, ask }); return found; }
+    try { const found = await google.getCandidates({ lat, lon, q, ask, mode: searchMode }); return found; }
     catch (e) { model.data = `fallback (${e.message})`; return null; }
   };
   const [remembered, fromGoogle] = await Promise.all([memory.picksForTags(q, visitor), live()]);
