@@ -86,5 +86,20 @@ const call = async (body) => { let o = null; const res = { status() { return thi
   r = await call({ ...b, ask: 'a quiet place where we can hear each other' });
   assert.ok(r.interpreted.cannot.includes('noise level'), 'quiet is always listed as something we cannot confirm');
   assert.equal(r.interpreted.wants_quiet, true);
+  // 7. When the language model refuses a call, the keyword reading is used, the page says so, and the reason is kept.
+  process.env.GROQ_API_KEY = 'test-key';
+  const realFetch = global.fetch;
+  global.fetch = async () => ({ ok: false, status: 429, json: async () => ({ error: { message: 'Rate limit reached for model on tokens per minute (TPM)' } }), headers: { get: (h) => (h === 'retry-after' ? '7' : null) } });
+  r = await call({ ...b, ask: 'sushi for two' });
+  assert.ok(/simpler search this time/.test(r.message), 'the person is told when the simpler reading was used');
+  assert.equal(r.model.interpret, 'fallback (http_429)');
+  assert.ok(/Rate limit reached/.test(r.model.read_error) && /retry-after 7s/.test(r.model.read_error), 'the provider\'s own reason is recorded');
+  assert.equal(typeof r.model.read_ms, 'number');
+  assert.deepEqual(r.interpreted.cuisines, ['Japanese'], 'the keyword reading still finds the cuisine');
+  const diag = JSON.parse(r.reasons_for.diag);
+  assert.equal(diag.read_by, 'fallback'); assert.ok(!('ask' in diag) && !('visitor' in diag), 'the technical record holds no request text and no browser code');
+  global.fetch = realFetch; delete process.env.GROQ_API_KEY;
+  r = await call({ ...b, ask: 'sushi for two' });
+  assert.ok(!/simpler search/.test(r.message || ''), 'no such note when no language model is configured at all');
   console.log('Review checks passed.');
 })().catch((e) => { console.error(e); process.exit(1); });

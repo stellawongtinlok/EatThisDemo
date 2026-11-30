@@ -35,3 +35,23 @@ create table if not exists public.feedback (
 );
 
 alter table public.feedback enable row level security;
+
+
+-- One technical row per search, for reliability checks. No request text and no browser code.
+create table if not exists public.search_log (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  label text,              -- 'test' for the developer's own load tests, otherwise empty
+  model text,              -- the language model asked to read the request
+  read_by text,            -- 'model', 'fallback' (keyword reading used instead) or 'off'
+  read_error text,         -- why the model did not answer, in the provider's words
+  read_ms int,             -- time spent waiting for the model to read the request
+  data_source text,        -- 'google' or 'sample'
+  data_status text,
+  total_ms int,            -- time until the cards could be shown
+  shown int,               -- how many restaurants were shown
+  reasons_status text,     -- 'ok', 'partial', 'fallback' or 'off'
+  reasons_error text,
+  reasons_ms int
+);
+alter table public.search_log enable row level security;

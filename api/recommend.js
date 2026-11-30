@@ -53,8 +53,10 @@ module.exports = async (req, res) => {
   const model = { used: llm.available() ? llm.MODEL : null, interpret: 'off', reasons: 'off' };
   let q = interpret(ask, party);
   if (llm.available()) {
+    const t0 = Date.now();
     try { q = await llm.interpret(ask, party); model.interpret = 'ok'; }
-    catch (e) { model.interpret = `fallback (${e.message})`; }
+    catch (e) { model.interpret = `fallback (${e.message})`; model.read_error = `${e.message}${e.detail ? `: ${e.detail}` : ''}`.slice(0, 260); }
+    model.read_ms = Date.now() - t0;
   }
   const said = ask.toLowerCase();
   // A distance only counts if the request states one; the model must not invent a radius.
@@ -163,13 +165,23 @@ module.exports = async (req, res) => {
     : `We couldn't find a verified ${q.cuisines.join(' or ')} match within your settings. These are the nearest alternatives, not matches.`);
   if (source.name === 'sample' && google.available()) notes.push('Live search is not answering right now, so these come from our small backup list of 35 restaurants. Try again in a moment for the full choice.');
   if (results.length && (q.budgetCap || /\$\s?\d|\d+\s?(dollars|bucks)/i.test(ask))) notes.push('Price ranges are Google\'s estimates per person, so we can\'t promise a meal fits an exact budget.');
+  // Say so when the language model did not answer and the simpler keyword reading was used instead.
+  if (llm.available() && model.interpret !== 'ok') notes.unshift('We used a simpler search this time, so some preferences may be missed.');
   if (results.length && party >= 6) notes.push(`We can't check that a place can seat ${party} together, so call ahead.`);
   if ((q.cannot || []).length && results.length) notes.push(`We can't check ${q.cannot.join(' or ')}, so call ahead.`);
   const message = notes.length ? notes.join(' ') : null;
 
   // What the page must send back, unchanged, to get the reasons.
   const reasonItems = results.map((r) => ({ id: r.id, facts: r.facts }));
-  const reasonsFor = llm.available() && results.length ? { ask, items: reasonItems, signature: sign(JSON.stringify([ask, reasonItems])) } : null;
+  // A technical record of this search, saved without the request text or the browser code.
+  const diag = JSON.stringify({
+    label: String(b.visitor || '').startsWith('TEST-') ? 'test' : null,
+    model: model.used, read_by: !llm.available() ? 'off' : model.interpret === 'ok' ? 'model' : 'fallback', read_error: model.read_error || null, read_ms: model.read_ms == null ? null : model.read_ms,
+    data_source: source.name, data_status: model.data, total_ms: Date.now() - started, shown: results.length,
+  });
+  const reasonsFor = llm.available() && results.length ? { ask, items: reasonItems, signature: sign(JSON.stringify([ask, reasonItems])), diag, diag_signature: sign(diag) } : null;
+  // With reasons to follow, the record is saved by that second request so it costs the person no time. Otherwise it is saved here.
+  if (!reasonsFor) await memory.saveSearchLog(JSON.parse(diag));
   results.forEach((r) => { delete r.facts; });
 
   return res.status(200).json({
