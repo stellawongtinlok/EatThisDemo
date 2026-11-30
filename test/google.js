@@ -55,13 +55,13 @@ const place = (id, name, lat, lon, periods, extra = {}) => ({
   assert.equal(out.body.results[0].price_text, 'Prices not listed');
   assert.ok(String(sent.opts.headers['X-Goog-FieldMask']).includes('places.regularOpeningHours.periods'));
   assert.equal(JSON.parse(sent.opts.body).textQuery, 'Thai food', "the search uses the person's own words");
-  assert.equal(out.body.counts.search_used, 'full request');
+  assert.equal(out.body.counts.search_used, 'own words');
   // Too few places for the full request: the short phrase is tried as well.
   const asked = [];
   global.fetch = async (url, opts) => { asked.push(JSON.parse(opts.body).textQuery); return { ok: true, status: 200, json: async () => ({ places: asked.length === 1 ? places.slice(0, 1) : places }) }; };
   out = await call(recommend, body);
   assert.deepEqual(asked, ['Thai food', 'Thai restaurant']);
-  assert.equal(out.body.counts.search_used, 'full request, then short phrase');
+  assert.equal(out.body.counts.search_used, 'own words, then keywords');
   global.fetch = async (url, opts) => { sent = { url, opts }; return { ok: true, status: 200, json: async () => ({ places }) }; };
   assert.ok(!sent.url.includes('test'), 'the key is not put in the address');
 
@@ -114,6 +114,14 @@ const place = (id, name, lat, lon, periods, extra = {}) => ({
   assert.equal(google.queryText({ cuisines: ['Chinese'], search: 'cheap eats' }), 'Chinese cheap eats');
   assert.equal(google.queryText({ cuisines: ['Japanese'], search: 'late night ramen' }), 'late night ramen restaurant');
   assert.equal(google.queryText({ cuisines: [], search: 'restaurants' }), 'restaurant');
+  // Three branches of one chain count as one choice.
+  const chain = rank([lab('a', 'Sushi restaurant', 42.3612), lab('b', 'Sushi restaurant', 42.3613)].map((r, i) => ({ ...r, name: ['Life Alive Organic Cafe Central Square', 'Life Alive Organic Cafe Kendall Square'][i] })), { ...jq, picks: {} });
+  assert.equal(chain.top.length, 1);
+  // The model's rewrite is the first search; the person's own words are the backup.
+  const tried = [];
+  global.fetch = async (url, opts) => { tried.push(JSON.parse(opts.body).textQuery); return { ok: true, status: 200, json: async () => ({ places: [] }) }; };
+  await google.getCandidates({ lat: 42.36, lon: -71.08, ask: 'somewhere cosy with wine for old friends', q: { method: 'model', search: 'cosy wine bar small plates', cuisines: [] } });
+  assert.deepEqual(tried, ['cosy wine bar small plates', 'somewhere cosy with wine for old friends restaurant']);
   // Nothing of the cuisine at all: alternatives are shown and flagged.
   const none = rank([lab('pizza', 'Pizza restaurant', 42.3612)], { ...jq, picks: {} });
   assert.equal(none.cuisineMissing, true); assert.equal(none.top.length, 1);

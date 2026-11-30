@@ -2,7 +2,7 @@
 // Body: { ask, day (0 = Monday), minutes (from midnight), lat, lon, area, party }
 // Returns up to three restaurants in shuffled order.
 const crypto = require('crypto');
-const { interpret } = require('../lib/interpret');
+const { interpret, CUISINE_WORDS } = require('../lib/interpret');
 const { rank, MAX_KM, DRIVE_KM } = require('../lib/rank');
 const memory = require('../lib/memory');
 const sample = require('../lib/sources/sample');
@@ -54,6 +54,8 @@ module.exports = async (req, res) => {
     try { q = await llm.interpret(ask, party); model.interpret = 'ok'; }
     catch (e) { model.interpret = `fallback (${e.message})`; }
   }
+  const said = ask.toLowerCase();
+  q.cuisines = q.cuisines.filter((c) => said.includes(c.toLowerCase()) || (CUISINE_WORDS[c] || []).some((w) => said.includes(w)));
   const visitor = String(b.visitor || '').slice(0, 64) || null;
   // Live data first. If Google is unavailable, over its daily limit or finds nothing, use the sample set.
   // How far to look: a distance stated in the request wins; otherwise it follows walking or driving.
@@ -140,7 +142,7 @@ module.exports = async (req, res) => {
     memory_on: remembered.status === 'ok',
     memory_changed: ranked.memoryChanged,
     memory_hits: ranked.memoryHits,
-    counts: { considered: candidates.length, eligible: ranked.eligibleCount, dropped: ranked.dropped, labels: candidates.slice(0, 20).map((c) => c.cuisine), search_used: candidates.searchUsed || null },
+    counts: { considered: candidates.length, eligible: ranked.eligibleCount, dropped: ranked.dropped, labels: candidates.slice(0, 20).map((c) => c.cuisine), search_used: candidates.searchUsed || null, search_text: candidates.searchText || null },
     ms: Date.now() - started,
     message,
   });

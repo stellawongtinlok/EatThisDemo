@@ -170,7 +170,7 @@
       note = 'Showing our sample of 35 restaurants, details read from their own websites on 28 Nov 2026. Confirm hours before you go.';
     }
     // Add ?debug=1 to the address to see how the request was read and filtered.
-    const debug = /[?&]debug=1/.test(location.search) ? ` [search: ${data.interpreted.search} | cuisines: ${data.interpreted.cuisines.join(', ') || 'none'} | ${JSON.stringify(data.counts)} | ${JSON.stringify(data.model)} | ${data.ms} ms]` : '';
+    const debug = /[?&]debug=1/.test(location.search) ? ` [search: ${data.counts.search_text} | cuisines: ${data.interpreted.cuisines.join(', ') || 'none'} | ${JSON.stringify(data.counts)} | ${JSON.stringify(data.model)} | ${data.ms} ms]` : '';
     $('sourceNote').textContent = `${note} ${reader}${debug}`;
     show('viewResults');
   }
