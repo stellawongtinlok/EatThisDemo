@@ -276,4 +276,5 @@
   $('fbSkip').addEventListener('click', () => closeFeedback(null));
   $('again').addEventListener('click', () => { $('ask').value = ''; reset(false); });
   $('none').addEventListener('click', () => { if (last) record('none'); reset(true); });
+  $('editOnly').addEventListener('click', () => { reset(false); $('ask').focus(); });
 })();

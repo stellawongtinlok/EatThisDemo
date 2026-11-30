@@ -57,14 +57,32 @@ module.exports = async (req, res) => {
   const said = ask.toLowerCase();
   // A distance only counts if the request states one; the model must not invent a radius.
   if (!/\d\s*(mi|mile|miles|km|kilomet|block)/.test(said)) q.radiusKm = null;
-  q.cuisines = q.cuisines.filter((c) => said.includes(c.toLowerCase()) || (CUISINE_WORDS[c] || []).some((w) => said.includes(w)));
-  // A kind of place the model missed ("cocktail bar", "cafe") is added from the request's own words.
+  // Negation. Something the person said they do NOT want must never be treated as wanted.
+  // Two checks: the model's own "avoid" list, and a plain reading of the sentence
+  // ("no burgers", "not ice cream", "do not send us to a sports bar").
+  q.avoid = (q.avoid || []).filter((a) => said.includes(a));
+  const esc = (t) => t.replace(/[^a-z0-9 ]/gi, '').trim();
+  const negated = (term) => Boolean(esc(term)) && (
+    q.avoid.some((a) => a === term || a.split(' ').includes(term) || term.split(' ').includes(a))
+    || new RegExp(`\\b(no|not|without|avoid|never|don'?t|do not|nothing|except|instead of|rather than)\\b[^.;,!?]{0,40}\\b${esc(term)}`, 'i').test(said));
+  const termsOf = (c) => [c.toLowerCase(), ...(CUISINE_WORDS[c] || [])].filter((w) => said.includes(w));
+  // A cuisine counts only if the request names it (or one of its dishes), and not only in the negative.
+  q.cuisines = q.cuisines.filter((c) => { const t = termsOf(c); return t.length > 0 && !t.every(negated); });
+  q.keywords = (q.keywords || []).filter((k) => !negated(k));
+  // A kind of place ("cocktail bar", "cafe") is taken from the rewritten search, which leaves out what is not wanted.
   const wanted = String(q.search || '').toLowerCase();
   q.cuisines = q.cuisines.filter((c) => (c !== 'Bar or pub' && c !== 'Cafe') || !q.search || /\b(bar|pub|cafe|coffee)s?\b/.test(wanted));
-  if (/\b(bar|pub)s?\b/.test(wanted) && !q.cuisines.includes('Bar or pub')) q.cuisines.push('Bar or pub');
-  if (/\b(cafe|coffee shop)s?\b/.test(wanted) && !q.cuisines.includes('Cafe')) q.cuisines.push('Cafe');
+  if (/\b(bar|pub)s?\b/.test(wanted) && !negated('bar') && !negated('pub') && !q.cuisines.includes('Bar or pub')) q.cuisines.push('Bar or pub');
+  if (/\b(cafe|coffee shop)s?\b/.test(wanted) && !negated('cafe') && !q.cuisines.includes('Cafe')) q.cuisines.push('Cafe');
+  // A stated budget per person ("under $30 each", "up to $40") is read by code, not guessed.
+  const cap = said.match(/(?:under|below|less than|up to|at most|max(?:imum)?(?: of)?|no more than|budget(?: of)?)\s*\$?\s?(\d{1,3})\b|\$\s?(\d{1,3})\s*(?:each|per person|a head|pp|per head|or less|max)/);
+  q.budgetCap = cap ? Number(cap[1] || cap[2]) : null;
+  if (q.budgetCap && /\d\s*(mi|mile|miles|km|kilomet|block|min)/.test(said.slice(cap.index, cap.index + cap[0].length + 8))) q.budgetCap = null; // "up to 2 miles" is not a budget
+  // A wish for quiet is checked against what a listing says about itself.
+  q.wantsQuiet = /\b(quiet|not (too |so |very )?(loud|noisy)|hear each other|conversation|peaceful|calm)\b/.test(said);
   const visitor = String(b.visitor || '').slice(0, 64) || null;
-  // Live data first. If Google is unavailable, over its daily limit or finds nothing, use the sample set.
+  // Live data first. If Google fails or is over its daily limit, the backup list is used and the page says so.
+  // If Google answers with no places, that is a real "nothing found" and the backup list is NOT used.
   // How far to look: a distance stated in the request wins; otherwise it follows walking or driving.
   q.reachKm = q.radiusKm || (travel === 'drive' ? DRIVE_KM : MAX_KM);
   let source = sample;
@@ -123,14 +141,14 @@ module.exports = async (req, res) => {
 
   const notes = [];
   if (results.length === 0) notes.push(candidates.length === 0
-    ? `We could not find ${q.cuisines.length ? `any ${q.cuisines.join(' or ')} places` : 'anything matching that'} within ${travel === 'drive' ? 'about 5 miles' : 'walking distance'}. Try a wider distance or a different ask.`
+    ? `We couldn't find ${q.cuisines.length ? `a verified ${q.cuisines.join(' or ')} match` : 'a match'} within your settings. Try a wider distance or a different ask.`
     : 'Nothing open and close enough for that time. Try another area, time or a wider distance.');
   else if (results.length < 3) notes.push(`Only ${results.length} fit. We would rather show fewer than pad the list.`);
   if (ranked.cuisineMissing && results.length) notes.push(travel === 'walk' && !q.radiusKm
-    ? `No ${q.cuisines.join(' or ')} places within walking distance are open at that time. Change Getting there to Driving or transit to look further. These are the nearest alternatives.`
-    : `No ${q.cuisines.join(' or ')} places in range are open at that time. These are the nearest alternatives.`);
+    ? `We couldn't find a verified ${q.cuisines.join(' or ')} match within your settings. Changing Getting there to Driving or transit looks further. These are the nearest alternatives, not matches.`
+    : `We couldn't find a verified ${q.cuisines.join(' or ')} match within your settings. These are the nearest alternatives, not matches.`);
   if (source.name === 'sample' && google.available()) notes.push('Live search is not answering right now, so these come from our small backup list of 35 restaurants. Try again in a moment for the full choice.');
-  if (results.length && /\$\s?\d|\bunder \d|\d+\s?(dollars|bucks)/i.test(ask)) notes.push('Price ranges are Google\'s estimates per person, so we can\'t promise a meal fits an exact budget.');
+  if (results.length && (q.budgetCap || /\$\s?\d|\d+\s?(dollars|bucks)/i.test(ask))) notes.push('Price ranges are Google\'s estimates per person, so we can\'t promise a meal fits an exact budget.');
   if (results.length && party >= 6) notes.push(`We can't check that a place can seat ${party} together, so call ahead.`);
   if ((q.cannot || []).length && results.length) notes.push(`We can't check ${q.cannot.join(' or ')}, so call ahead.`);
   const message = notes.length ? notes.join(' ') : null;
@@ -146,7 +164,7 @@ module.exports = async (req, res) => {
     source: source.name,
     source_note: source.note || null,
     place_name: placeName,
-    interpreted: { cuisines: q.cuisines, tags: q.tags, budget: q.budget, keywords: q.keywords, search: q.search || null, radius_km: q.radiusKm || null, reach_km: q.reachKm || null, cannot: q.cannot || [], method: q.method },
+    interpreted: { cuisines: q.cuisines, tags: q.tags, budget: q.budget, budget_cap: q.budgetCap, avoid: q.avoid, wants_quiet: q.wantsQuiet, keywords: q.keywords, search: q.search || null, radius_km: q.radiusKm || null, reach_km: q.reachKm || null, cannot: q.cannot || [], method: q.method },
     model,
     results,
     travel,
@@ -154,7 +172,7 @@ module.exports = async (req, res) => {
     memory_on: remembered.status === 'ok',
     memory_changed: ranked.memoryChanged,
     memory_hits: ranked.memoryHits,
-    counts: { considered: candidates.length, eligible: ranked.eligibleCount, dropped: ranked.dropped, labels: candidates.slice(0, 20).map((c) => c.cuisine), search_used: candidates.searchUsed || null, search_text: candidates.searchText || null },
+    counts: { considered: candidates.length, eligible: ranked.eligibleCount, dropped: ranked.dropped, labels: candidates.slice(0, 20).map((c) => c.cuisine), search_used: candidates.searchUsed || null, search_text: candidates.searchText || null, conflicts: ranked.conflicts },
     ms: Date.now() - started,
     message,
   });

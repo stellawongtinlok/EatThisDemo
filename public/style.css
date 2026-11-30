@@ -87,3 +87,7 @@ textarea:focus-visible, select:focus-visible, input:focus-visible, button:focus-
 .fb-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .chip.fb[aria-pressed="true"] { background: var(--brown); color: var(--illus); border-color: var(--brown); }
 .fb-skip { background: none; border: 0; font: inherit; font-size: 13px; font-weight: 500; color: var(--brown); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; cursor: pointer; }
+
+.none-box { margin-top: 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.none-box .fine { margin: 0; }
+.text-link.small { font-size: 13px; opacity: 0.85; }

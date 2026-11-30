@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Raleway:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1129r">
+<link rel="stylesheet" href="style.css?v=1129s">
 </head>
 <body>
 <div class="app">
@@ -71,7 +71,7 @@
         <summary>What we keep, and how to have it deleted</summary>
         <div class="privacy-body">
           <p><strong>This is a class project</strong> for MIT Sloan 15.071. Using it is voluntary.</p>
-          <p><strong>Saved when you pick, or choose none:</strong> what you typed, the day, time, area and number of people you chose, the three restaurants shown, which one you picked, and a random code that identifies this browser. If you answer the one optional question, that answer is saved with the same code.</p>
+          <p><strong>Saved when you pick, or press "None of these suit me":</strong> what you typed, the day, time, area and number of people you chose, the three restaurants shown, which one you picked, and a random code that identifies this browser. If you answer the one optional question, that answer is saved with the same code.</p>
           <p><strong>Not saved:</strong> your name, email address or exact location. If you use Near me, your position is used for that one search and then discarded.</p>
           <p><strong>Why:</strong> so that picks can help the next person with a similar ask, and to evaluate the project. Records are pseudonymous, not anonymous: the code links one browser's picks together, so please do not type personal details into your ask.</p>
           <p><strong>Who else sees it:</strong> what you type is sent to a language model provider (Groq) to be read, and your search goes to Google to find restaurants.</p>
@@ -87,7 +87,11 @@
       <div class="section-label" id="optionsLabel">3 options · enough to choose, not enough to agonise</div>
       <p class="notice" id="notice" hidden></p>
       <div id="cards" class="cards"></div>
-      <button type="button" class="text-link" id="none">None of these. Let me rephrase.</button>
+      <div class="none-box">
+        <button type="button" class="text-link" id="none">None of these suit me</button>
+        <p class="fine center">This saves "none of the three fit" with your ask, then lets you rephrase.</p>
+        <button type="button" class="text-link small" id="editOnly">Just edit my request (nothing is saved)</button>
+      </div>
       <p class="fine" id="sourceNote"></p>
     </section>
 
@@ -113,6 +117,6 @@
     </section>
   </main>
 </div>
-<script src="app.js?v=1129r"></script>
+<script src="app.js?v=1129s"></script>
 </body>
 </html>
