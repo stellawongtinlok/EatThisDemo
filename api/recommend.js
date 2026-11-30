@@ -82,6 +82,20 @@ module.exports = async (req, res) => {
   q.cuisines = q.cuisines.filter((c) => (c !== 'Bar or pub' || saysBar) && (c !== 'Cafe' || saysCafe));
   if (saysBar && !q.cuisines.includes('Bar or pub')) q.cuisines.push('Bar or pub');
   if (saysCafe && !q.cuisines.includes('Cafe')) q.cuisines.push('Cafe');
+  // A food and a kind of place named together ("a steak dinner at a bar"): the food is the requirement
+  // and the kind of place a preference. Before, a bar alone satisfied the request and the steak was lost.
+  // If the model did not name the food, it is read from the person's own words.
+  const KIND = ['Bar or pub', 'Cafe'];
+  q.kindPreferred = [];
+  if (saysBar || saysCafe) {
+    let foods = q.cuisines.filter((c) => !KIND.includes(c));
+    if (!foods.length) {
+      const PLACE_WORDS = ['bistro', 'brasserie'];
+      foods = Object.keys(CUISINE_WORDS).filter((c) => !KIND.includes(c)
+        && [c.toLowerCase(), ...CUISINE_WORDS[c]].some((w) => !PLACE_WORDS.includes(w) && new RegExp(`\\b${w}s?\\b`).test(said) && !negated(w)));
+    }
+    if (foods.length) { q.kindPreferred = q.cuisines.filter((c) => KIND.includes(c)); q.cuisines = foods; }
+  }
   // The search sent to Google carries only what Google can match: nothing unwanted, and none of the
   // things the app cannot check (parking, waits, step-free access).
   if (q.search) {

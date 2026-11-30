@@ -20,6 +20,11 @@ assert.deepEqual(ids(out), ['real'], 'a restaurant that mentions a bar is not a 
 out = rank([mk('x', 'Mediterranean'), mk('y', 'Restaurant')], { ...base, cuisines: ['Lebanese'] });
 assert.equal(out.cuisineMissing, true); assert.equal(out.top.length, 2, 'no verified match: alternatives are shown and flagged, not hidden');
 
+// 1b. A food and a kind of place together: the food is required, the bar is a preference.
+out = rank([mk('plainbar', 'Cocktail bar', { relevance: 1 }), mk('steak', 'Steak house', { relevance: 0.2 }), mk('steakbar', 'Steak house', { types: 'steak_house bar', relevance: 0.2 })], { ...base, cuisines: ['Steakhouse'], kindPreferred: ['Bar or pub'] });
+assert.ok(!ids(out).includes('plainbar'), 'a bar with no evidence of steak is not shown for "steak at a bar"');
+assert.equal(ids(out)[0], 'steakbar', 'a steak house that is also a bar comes first');
+
 // 2. Known conflicting evidence beats everything else, including a strong memory.
 const rock = mk('rock', 'Middle Eastern', { description: 'Rock venue featuring underground and indie bands.', relevance: 1, rating: 4.9 });
 const quiet = { ...base, wantsQuiet: true };
@@ -90,6 +95,12 @@ const call = async (body) => { let o = null; const res = { status() { return thi
   assert.deepEqual(r.interpreted.cuisines.sort(), ['Japanese', 'Thai']);
   r = await call({ ...b, ask: 'dinner under $30 each before drinks' });
   assert.equal(r.interpreted.budget_cap, 30); assert.ok(!r.interpreted.cuisines.includes('Bar or pub'));
+  r = await call({ ...b, ask: 'i want a nice steak dinner at a bar with a cocktail' });
+  assert.deepEqual(r.interpreted.cuisines, ['Steakhouse'], 'steak at a bar: the steak is the requirement, not the bar');
+  r = await call({ ...b, ask: 'Good cocktail bar. not tacky. classy.' });
+  assert.deepEqual(r.interpreted.cuisines, ['Bar or pub'], 'a bar request with no food stays a bar request');
+  r = await call({ ...b, ask: 'dinner, please do not send us to a sports bar' });
+  assert.ok(!r.interpreted.cuisines.includes('Bar or pub'));
   r = await call({ ...b, ask: 'thai within 2 miles, up to $40' });
   assert.equal(r.interpreted.budget_cap, 40);
   r = await call({ ...b, ask: 'thai up to 2 miles away' });
