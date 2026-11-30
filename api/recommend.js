@@ -69,17 +69,29 @@ module.exports = async (req, res) => {
   // A cuisine counts only if the request names it (or one of its dishes), and not only in the negative.
   q.cuisines = q.cuisines.filter((c) => { const t = termsOf(c); return t.length > 0 && !t.every(negated); });
   q.keywords = (q.keywords || []).filter((k) => !negated(k));
-  // A kind of place ("cocktail bar", "cafe") is taken from the rewritten search, which leaves out what is not wanted.
-  const wanted = String(q.search || '').toLowerCase();
-  q.cuisines = q.cuisines.filter((c) => (c !== 'Bar or pub' && c !== 'Cafe') || !q.search || /\b(bar|pub|cafe|coffee)s?\b/.test(wanted));
-  if (/\b(bar|pub)s?\b/.test(wanted) && !negated('bar') && !negated('pub') && !q.cuisines.includes('Bar or pub')) q.cuisines.push('Bar or pub');
-  if (/\b(cafe|coffee shop)s?\b/.test(wanted) && !negated('cafe') && !q.cuisines.includes('Cafe')) q.cuisines.push('Cafe');
+  // A kind of place counts only if the person's own words name it ("cocktail bar", "a cafe", "coffee shop").
+  // The model's rewrite is not trusted for this: it turned "bagels and eggs" into a cafe search, and "before drinks" into a bar.
+  const saysBar = /\b(bar|pub)s?\b/.test(said) && !negated('bar') && !negated('pub');
+  const saysCafe = /\b(cafe|café|coffee shop)s?\b/.test(said) && !negated('cafe') && !negated('coffee shop');
+  q.cuisines = q.cuisines.filter((c) => (c !== 'Bar or pub' || saysBar) && (c !== 'Cafe' || saysCafe));
+  if (saysBar && !q.cuisines.includes('Bar or pub')) q.cuisines.push('Bar or pub');
+  if (saysCafe && !q.cuisines.includes('Cafe')) q.cuisines.push('Cafe');
+  // The search sent to Google carries only what Google can match: nothing unwanted, and none of the
+  // things the app cannot check (parking, waits, step-free access).
+  if (q.search) {
+    let text = ` ${q.search.toLowerCase()} `;
+    for (const a of q.avoid) text = text.replace(new RegExp(`\\b${esc(a)}\\b`, 'g'), ' ');
+    text = text.replace(/\b(no|not|without|avoid|non)\b/g, ' ').replace(/\b(step[- ]free( access| entry)?|wheelchair|parking|wait(ing)?( times?)?|guaranteed|under \d+|\d+ (people|dollars))\b/g, ' ').replace(/\s+/g, ' ').trim();
+    q.search = text.length >= 3 ? text : null;
+  }
   // A stated budget per person ("under $30 each", "up to $40") is read by code, not guessed.
   const cap = said.match(/(?:under|below|less than|up to|at most|max(?:imum)?(?: of)?|no more than|budget(?: of)?)\s*\$?\s?(\d{1,3})\b|\$\s?(\d{1,3})\s*(?:each|per person|a head|pp|per head|or less|max)/);
   q.budgetCap = cap ? Number(cap[1] || cap[2]) : null;
   if (q.budgetCap && /\d\s*(mi|mile|miles|km|kilomet|block|min)/.test(said.slice(cap.index, cap.index + cap[0].length + 8))) q.budgetCap = null; // "up to 2 miles" is not a budget
   // A wish for quiet is checked against what a listing says about itself.
+  // (set below) a wish for quiet is always listed as something the app cannot confirm
   q.wantsQuiet = /\b(quiet|not (too |so |very )?(loud|noisy)|hear each other|conversation|peaceful|calm)\b/.test(said);
+  if (q.wantsQuiet && !(q.cannot || []).includes('noise level')) q.cannot = [...(q.cannot || []), 'noise level'];
   const visitor = String(b.visitor || '').slice(0, 64) || null;
   // Live data first. If Google fails or is over its daily limit, the backup list is used and the page says so.
   // If Google answers with no places, that is a real "nothing found" and the backup list is NOT used.

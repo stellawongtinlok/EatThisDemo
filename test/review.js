@@ -74,7 +74,14 @@ const call = async (body) => { let o = null; const res = { status() { return thi
   assert.equal(r.interpreted.budget_cap, 40);
   r = await call({ ...b, ask: 'thai up to 2 miles away' });
   assert.equal(r.interpreted.budget_cap, null, 'a distance is not a budget');
+  r = await call({ ...b, ask: 'Bagels and eggs before an early meeting' });
+  assert.ok(!r.interpreted.cuisines.includes('Cafe'), 'a cafe is not assumed unless the person says cafe');
+  r = await call({ ...b, ask: 'a good cocktail bar, not tacky' });
+  assert.ok(r.interpreted.cuisines.includes('Bar or pub'));
+  r = await call({ ...b, ask: 'turkish food, please do not send us to a sports bar' });
+  assert.ok(!r.interpreted.cuisines.includes('Bar or pub'));
   r = await call({ ...b, ask: 'a quiet place where we can hear each other' });
+  assert.ok(r.interpreted.cannot.includes('noise level'), 'quiet is always listed as something we cannot confirm');
   assert.equal(r.interpreted.wants_quiet, true);
   console.log('Review checks passed.');
 })().catch((e) => { console.error(e); process.exit(1); });
