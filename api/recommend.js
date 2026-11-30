@@ -111,11 +111,26 @@ module.exports = async (req, res) => {
   };
   const [remembered, fromGoogle] = await Promise.all([memory.picksForTags(q, visitor), live()]);
   let candidates = fromGoogle;
+  let secondSearch = 'no';
   if (candidates) { source = google; model.data = 'ok'; }
   else candidates = await sample.getCandidates({ lat, lon });
   const picks = remembered.picks;
   model.memory = remembered.status;
-  const ranked = rank(candidates, { ...q, said, party, travel, day, minutes, origin: { lat, lon }, picks });
+  const rankAll = () => rank(candidates, { ...q, said, party, travel, day, minutes, origin: { lat, lon }, picks });
+  let ranked = rankAll();
+  // A cuisine was asked for and none of the open, in-range places has evidence of it: search once more
+  // with the person's own words (unless they were already used) and rank the two lists together.
+  if (source === google && !searchMode && q.cuisines.length && ranked.cuisineMatches === 0 && !/own words/.test(candidates.searchUsed || '')) {
+    try {
+      const more = await google.getCandidates({ lat, lon, q, ask, mode: 'own' });
+      const seen = new Set(candidates.map((c) => c.id));
+      const first = { used: candidates.searchUsed, text: candidates.searchText };
+      candidates = candidates.concat(more.filter((c) => !seen.has(c.id)));
+      candidates.searchUsed = `${first.used}, then own words`; candidates.searchText = first.text;
+      secondSearch = 'ran: no match for the cuisine in the first search';
+      ranked = rankAll();
+    } catch (e) { secondSearch = `failed (${e.message})`; }
+  }
 
   // The facts each reason may draw on. Reasons are written by a second, later
   // request (api/reasons.js) so the cards can be shown without waiting for them.
@@ -200,7 +215,7 @@ module.exports = async (req, res) => {
     memory_on: remembered.status === 'ok',
     memory_changed: ranked.memoryChanged,
     memory_hits: ranked.memoryHits,
-    counts: { considered: candidates.length, eligible: ranked.eligibleCount, dropped: ranked.dropped, labels: candidates.slice(0, 20).map((c) => c.cuisine), search_used: candidates.searchUsed || null, search_text: candidates.searchText || null, conflicts: ranked.conflicts },
+    counts: { considered: candidates.length, eligible: ranked.eligibleCount, dropped: ranked.dropped, labels: candidates.slice(0, 20).map((c) => c.cuisine), search_used: candidates.searchUsed || null, search_text: candidates.searchText || null, second_search: secondSearch, cuisine_matches: ranked.cuisineMatches, conflicts: ranked.conflicts },
     ms: Date.now() - started,
     message,
   });

@@ -139,5 +139,40 @@ const place = (id, name, lat, lon, periods, extra = {}) => ({
   const pr = rank([priced('ten-twenty', 10, 20), priced('twenty-thirty', 20, 30), priced('unknown', null, null)], cq).top;
   assert.equal(pr[0].r.id, 'ten-twenty'); assert.ok(pr[0].score - pr.find((x) => x.r.id === 'twenty-thirty').score > 1.4);
   assert.ok(Math.abs(pr.find((x) => x.r.id === 'twenty-thirty').score - pr.find((x) => x.r.id === 'unknown').score) < 0.01, 'mid and unknown prices are treated alike');
+    // Second-search rule: six places found, none of the cuisine asked for -> one more search with the person's own words.
+  {
+    const hoursAll = { periods: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ open: { day: d, hour: 11, minute: 0 }, close: { day: d, hour: 23, minute: 0 } })) };
+    const gp = (id, label) => ({ id, displayName: { text: id }, primaryTypeDisplayName: { text: label }, location: { latitude: 42.3612, longitude: -71.0842 }, businessStatus: 'OPERATIONAL', regularOpeningHours: hoursAll, types: [] });
+    const firstSix = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6'].map((id) => gp(id, 'Afghan restaurant'));
+    const sent = [];
+    process.env.GOOGLE_MAPS_API_KEY = 'test-key';
+    const prev = global.fetch;
+    // The language model is mocked too: it reads the request and writes a rewrite, as on the live site.
+    process.env.GROQ_API_KEY = 'test-key';
+    const read = (ask) => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: JSON.stringify({ cuisines: /turkish/i.test(ask) ? ['Turkish'] : [], tags: [], budget: 'none', keywords: [], avoid: [], search: /turkish/i.test(ask) ? 'turkish restaurant for a date' : 'restaurant with outdoor seating', radius_miles: 0, cannot_check: [] }) } }] }) });
+    let places = () => (sent.length === 1 ? firstSix : [gp('t1', 'Turkish restaurant'), gp('a1', 'Afghan restaurant')]);
+    const mock = async (url, opts) => { if (/groq/.test(url)) return read(opts.body); sent.push(JSON.parse(opts.body).textQuery); return { ok: true, status: 200, json: async () => ({ places: places() }) }; };
+    global.fetch = mock;
+    const req = { ask: 'Turkish food for a date', day: 3, minutes: 19 * 60, lat: 42.3609, lon: -71.0842, party: 2 };
+    let r2 = await call(recommend, req);
+    assert.equal(sent.length, 2, 'a second search runs'); assert.equal(sent[0], 'turkish restaurant for a date'); assert.equal(sent[1], 'Turkish food for a date');
+    assert.ok(/^ran/.test(r2.body.counts.second_search));
+    assert.deepEqual(r2.body.results.map((x) => x.id), ['t1'], 'the Turkish place is found and the non-matches are not used to fill the list');
+    // Neither search finds the cuisine: alternatives are shown and labelled.
+    sent.length = 0;
+    places = () => firstSix;
+    r2 = await call(recommend, req);
+    assert.equal(sent.length, 2); assert.ok(/nearest alternatives, not matches/.test(r2.body.message)); assert.equal(r2.body.results.length, 3);
+    // A match in the first search: one search only.
+    sent.length = 0;
+    places = () => [gp('t1', 'Turkish restaurant'), ...firstSix];
+    r2 = await call(recommend, req);
+    assert.equal(sent.length, 1); assert.equal(r2.body.counts.second_search, 'no');
+    // No cuisine asked for: one search only.
+    sent.length = 0;
+    r2 = await call(recommend, { ...req, ask: 'somewhere with outdoor seating' });
+    assert.equal(sent.length, 1);
+    global.fetch = prev; delete process.env.GROQ_API_KEY;
+  }
   console.log('Google checks passed.');
 })().catch((e) => { console.error(e); process.exit(1); });
