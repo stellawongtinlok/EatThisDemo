@@ -115,7 +115,7 @@ module.exports = async (req, res) => {
   else candidates = await sample.getCandidates({ lat, lon });
   const picks = remembered.picks;
   model.memory = remembered.status;
-  const ranked = rank(candidates, { ...q, travel, day, minutes, origin: { lat, lon }, picks });
+  const ranked = rank(candidates, { ...q, said, party, travel, day, minutes, origin: { lat, lon }, picks });
 
   // The facts each reason may draw on. Reasons are written by a second, later
   // request (api/reasons.js) so the cards can be shown without waiting for them.

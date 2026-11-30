@@ -36,6 +36,23 @@ assert.ok(!ids(out).includes('sb'), 'something the person said to avoid is not s
 out = rank([mk('reg', 'Pizza', { description: 'Circa-1926 local chain for thin-crust pizzas.' }), mk('p1', 'Pizza'), mk('p2', 'Pizza'), mk('p3', 'Pizza')], { ...base, avoid: ['chains'] });
 assert.ok(!ids(out).includes('reg'), '"no chains" catches a listing that calls itself a chain');
 
+// 2b. Google's yes/no attributes: confirmed wishes count for a place, stated opposites count against, unknown is neither.
+const veg = { ...base, said: 'vegetarian friendly dinner' };
+out = rank([mk('yes', 'Indian', { attrs: { servesVegetarianFood: true } }), mk('unknown', 'Indian', { relevance: 0.6 }), mk('no', 'Steak house', { relevance: 1, attrs: { servesVegetarianFood: false } })], veg);
+assert.deepEqual(ids(out), ['yes', 'unknown', 'no']);
+assert.ok(out.top[0].why.some((w) => /Google says it serves vegetarian food/.test(w)));
+assert.equal(out.top[1].conflicts.length, 0); assert.equal(out.top[2].conflicts.length, 1);
+out = rank([mk('band', 'Thai', { relevance: 1, attrs: { liveMusic: true } }), mk('q1', 'Thai'), mk('q2', 'Thai'), mk('q3', 'Thai')], { ...quiet, said: 'a quiet place for thai' });
+assert.ok(!ids(out).includes('band'), 'a place Google lists with live music is not shown for a quiet request when three others exist');
+out = rank([mk('band', 'Thai', { attrs: { liveMusic: true } })], { ...base, said: 'thai food' });
+assert.equal(out.top[0].conflicts.length, 0, 'live music is no problem when quiet was not asked for');
+out = rank([mk('tv', 'American', { attrs: { goodForWatchingSports: true } }), mk('p1', 'Pizza'), mk('p2', 'Pizza'), mk('p3', 'Pizza')], { ...base, said: 'dinner, not a sports bar', avoid: ['sports bar'] });
+assert.ok(!ids(out).includes('tv'));
+out = rank([mk('patio', 'Italian', { attrs: { outdoorSeating: true } })], { ...base, said: 'italian, no outdoor seating please' });
+assert.ok(!out.top[0].why.some((w) => /outdoor/.test(w)), 'a wish stated in the negative is not treated as wanted');
+out = rank([mk('big', 'Indian', { attrs: { goodForGroups: true } })], { ...base, said: 'indian for the team', party: 8 });
+assert.ok(out.top[0].why.some((w) => /good for groups/.test(w)));
+
 // 3. A stated budget: a range starting above it is a conflict; a range inside it is evidence for; unknown is neither.
 const dear = mk('dear', 'Italian', { mains_from: 30, mains_to: 80 });
 const fits = mk('fits', 'Italian', { mains_from: 10, mains_to: 20 });
