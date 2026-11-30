@@ -54,7 +54,15 @@ const place = (id, name, lat, lon, periods, extra = {}) => ({
   assert.deepEqual(out.body.results.map((x) => x.id), ['near-open']);
   assert.equal(out.body.results[0].price_text, 'Prices not listed');
   assert.ok(String(sent.opts.headers['X-Goog-FieldMask']).includes('places.regularOpeningHours.periods'));
-  assert.equal(JSON.parse(sent.opts.body).textQuery, 'Thai restaurant');
+  assert.equal(JSON.parse(sent.opts.body).textQuery, 'Thai food', "the search uses the person's own words");
+  assert.equal(out.body.counts.search_used, 'full request');
+  // Too few places for the full request: the short phrase is tried as well.
+  const asked = [];
+  global.fetch = async (url, opts) => { asked.push(JSON.parse(opts.body).textQuery); return { ok: true, status: 200, json: async () => ({ places: asked.length === 1 ? places.slice(0, 1) : places }) }; };
+  out = await call(recommend, body);
+  assert.deepEqual(asked, ['Thai food', 'Thai restaurant']);
+  assert.equal(out.body.counts.search_used, 'full request, then short phrase');
+  global.fetch = async (url, opts) => { sent = { url, opts }; return { ok: true, status: 200, json: async () => ({ places }) }; };
   assert.ok(!sent.url.includes('test'), 'the key is not put in the address');
 
   // Over the daily limit: the search still works, on the sample set.

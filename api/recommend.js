@@ -61,7 +61,7 @@ module.exports = async (req, res) => {
   let source = sample;
   const live = async () => {
     if (!google.available()) return null;
-    try { const found = await google.getCandidates({ lat, lon, q }); return found.length ? found : null; }
+    try { const found = await google.getCandidates({ lat, lon, q, ask }); return found.length ? found : null; }
     catch (e) { model.data = `fallback (${e.message})`; return null; }
   };
   const [remembered, fromGoogle] = await Promise.all([memory.picksForTags(q, visitor), live()]);
@@ -140,7 +140,7 @@ module.exports = async (req, res) => {
     memory_on: remembered.status === 'ok',
     memory_changed: ranked.memoryChanged,
     memory_hits: ranked.memoryHits,
-    counts: { considered: candidates.length, eligible: ranked.eligibleCount, dropped: ranked.dropped, labels: candidates.slice(0, 20).map((c) => c.cuisine) },
+    counts: { considered: candidates.length, eligible: ranked.eligibleCount, dropped: ranked.dropped, labels: candidates.slice(0, 20).map((c) => c.cuisine), search_used: candidates.searchUsed || null },
     ms: Date.now() - started,
     message,
   });
