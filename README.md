@@ -70,7 +70,7 @@ Using the site is voluntary. When someone picks a restaurant or chooses none, on
 
 ## Study version
 
-The version used for the classmate study is tagged `study-v1`. Matching rules, weights and prompts do not
+The version used for the classmate study is the branch `study-v1`. Matching rules, weights and prompts do not
 change during the study except for blocking bugs, and any such change is recorded in `CHANGES.md`.
 The checks run before the freeze (a code review, a re-run of an independent tester's fifteen requests,
 and a test of the shared memory) are in `evaluation/2026-11-29-checks.md`. Run `npm test` for the automated checks.
