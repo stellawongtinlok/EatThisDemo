@@ -1,7 +1,8 @@
+// NOT DEPLOYED. Kept as a record of how the 30 Nov rewrite comparison was run. It was served from /api for the run, then removed.
 // TEMPORARY, evaluation only: the same request searched two ways, everything else identical.
 // A = the person's own words sent to Google. B = the language model's rewrite sent to Google.
 // GET /api/compare?n=0..9  Nothing is saved.
-const recommend = require('./recommend');
+const recommend = require('../api/recommend');
 const P = { sloan: [42.3609, -71.0842], kendall: [42.3625, -71.0862], central: [42.3655, -71.1038], harvard: [42.3736, -71.119], backbay: [42.3496, -71.0776], northend: [42.3647, -71.0542] };
 // [request, place, day (0 = Monday), minutes from midnight, travel, people]
 const CASES = [
