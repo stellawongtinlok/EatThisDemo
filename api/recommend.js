@@ -58,6 +58,8 @@ module.exports = async (req, res) => {
   // A distance only counts if the request states one; the model must not invent a radius.
   if (!/\d\s*(mi|mile|miles|km|kilomet|block)/.test(said)) q.radiusKm = null;
   q.cuisines = q.cuisines.filter((c) => said.includes(c.toLowerCase()) || (CUISINE_WORDS[c] || []).some((w) => said.includes(w)));
+  // A kind of place the model missed ("cocktail bar", "cafe") is added from the request's own words.
+  for (const c of interpret(ask, party).cuisines) if ((c === 'Bar or pub' || c === 'Cafe') && !q.cuisines.includes(c)) q.cuisines.push(c);
   const visitor = String(b.visitor || '').slice(0, 64) || null;
   // Live data first. If Google is unavailable, over its daily limit or finds nothing, use the sample set.
   // How far to look: a distance stated in the request wins; otherwise it follows walking or driving.
