@@ -1,7 +1,8 @@
+// NOT DEPLOYED. Kept as a record of how the 30 Nov reliability check was run. It was served from /api for the run, then removed.
 // TEMPORARY reliability check: K complete searches (request reading, Google, then reasons) started at the same moment.
 // GET /api/loadtest?k=1..10  Every record it causes is labelled 'test'.
-const recommend = require('./recommend');
-const reasons = require('./reasons');
+const recommend = require('../api/recommend');
+const reasons = require('../api/reasons');
 const ASKS = ['chinese food', 'I want ramen', 'a quiet place for Thai food', 'tacos', 'brunch with bottomless mimosas', 'pizza for six people', 'good cocktail bar', 'spanish paella for a birthday', 'indian curry and rice', 'sushi date night'];
 const run = async (handler, body) => { let out = null; const res = { status() { return this; }, json(b) { out = b; return this; } }; await handler({ method: 'POST', body }, res); return out; };
 module.exports = async (req, res) => {

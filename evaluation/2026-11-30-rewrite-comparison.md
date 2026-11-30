@@ -11,7 +11,7 @@ developer's reading of the three places shown, not visits or user ratings.
 
 | # | Request | A: own words, shown | B: rewrite sent to Google | B: shown | Verdict |
 |---|---|---|---|---|---|
-| 1 | Lebanese dinner to share, under $30 each, before drinks, no takeaway counter (long) | Nothing. Google found no places for the full sentence. | "lebanese dinner share three people restaurant" | Three Middle Eastern or Mediterranean places, labelled as alternatives, not matches | Rewrite helped |
+| 1 | Lebanese dinner to share, under $30 each, before drinks, no takeaway counter (long) | Nothing. Google found no places for the full sentence. | "lebanese dinner share three people restaurant" | Three Middle Eastern or Mediterranean places, labelled as alternatives, not matches | Partial help: it gave the person something to choose from, but none of the three met the Lebanese requirement |
 | 2 | chinese food | Dumpling Xuan, Five Spices House, Wu Li Xiang | "chinese food" | Same three | No difference |
 | 3 | a quiet place for Thai food | 9Zaab, Nud Pob, Pepper Sky's | "quiet thai restaurant" | 9Zaab, Nine Tastes, Pepper Sky's | No meaningful difference |
 | 4 | Good cocktail bar. not tacky. classy. | Alibi, OFFSUIT, The Fed | "classy cocktail bar" | 89 Charles, Extra Dirty Cocktail Club, The Wig Shop | No meaningful difference (all bars; "classy" cannot be judged from the listings) |
@@ -22,7 +22,12 @@ developer's reading of the three places shown, not visits or user ratings.
 | 9 | Meeting two old friends, cosy, talk for hours, share plates, some wine, nothing fancy or loud (long) | Two bars and a pub | "cosy quiet restaurant share plates wine" | Field & Vine, Little Donkey, Oleana (restaurants known for shared plates) | Rewrite helped |
 | 10 | brunch with bottomless mimosas | Cafe Bonjour, First Watch, The Friendly Toast | "brunch bottomless mimosas" | Beehive, Buttermilk & Bourbon, The Friendly Toast | No meaningful difference |
 
-**Count:** rewrite helped 2, slightly worse 2, no meaningful difference 6.
+**Count:** rewrite helped 2 (one of them only partially), slightly worse 2, no meaningful difference 6.
+
+**How to state it:** in ten requests tested once each, our reviewer judged that rewriting helped two,
+slightly hurt two, and made no meaningful difference in six. It sometimes helped conversational requests,
+but could lose specific food preferences. A different list of restaurants does not by itself show a better
+or worse recommendation.
 
 **Pattern:** the rewrite helped on long, conversational requests, where the full sentence either found
 nothing or pulled in the wrong kind of place. It was slightly worse on short requests that name a dish,
@@ -31,12 +36,7 @@ where it broadened "ramen" or "pizza" towards the cuisine. On plain requests it 
 **Limits:** ten requests, one run each, judged by the developer. Google's own results vary a little from
 run to run: request 7 was run again and both arms then showed the same three ramen places.
 
-## A second finding: the model sometimes fails under a burst of searches
+## The discarded first attempt
 
-A first attempt at this comparison sent both arms at the same moment and ran five requests in quick
-succession (about ten model calls in a few seconds). In roughly half of those calls the language model
-did not answer, and the app fell back to its keyword reading, which produced generic searches such as
-"restaurant" or "Japanese restaurant". That attempt was discarded. Run one after the other, every call
-was read by the model. Two later calls sent at the same moment also both succeeded, so the cause is
-probably the provider's per-minute limit, but the failure reason was not captured and this is not
-confirmed. The page gives no sign when this happens.
+A first attempt at this comparison was discarded because the language model did not answer some of its
+calls. It is recorded in `evaluation/2026-11-30-reliability.md`.
