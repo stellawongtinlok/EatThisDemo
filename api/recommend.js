@@ -50,11 +50,13 @@ module.exports = async (req, res) => {
 
   const started = Date.now();
   // Read the request with the language model; fall back to keywords if it is unavailable.
-  const model = { used: llm.available() ? llm.MODEL : null, interpret: 'off', reasons: 'off' };
+  // Evaluation only: read the request with a named model. Normal use sends no value and gets the default.
+  const readModel = ['openai/gpt-oss-20b', 'openai/gpt-oss-120b'].includes(b.read_model) ? b.read_model : llm.MODEL;
+  const model = { used: llm.available() ? readModel : null, interpret: 'off', reasons: 'off' };
   let q = interpret(ask, party);
   if (llm.available()) {
     const t0 = Date.now();
-    try { q = await llm.interpret(ask, party); model.interpret = 'ok'; }
+    try { q = await llm.interpret(ask, party, readModel); model.interpret = 'ok'; }
     catch (e) { model.interpret = `fallback (${e.message})`; model.read_error = `${e.message}${e.detail ? `: ${e.detail}` : ''}`.slice(0, 260); }
     model.read_ms = Date.now() - t0;
   }
