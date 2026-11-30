@@ -57,3 +57,34 @@ It holds no request text and no browser code. Rows from the developer's own test
 No ranking or matching rule was changed in response. Whether to raise the limit (a paid tier), return the
 reading to the smaller model, or accept the limit and avoid everyone testing in the same minute is an
 open decision for the project owner.
+
+## Decision and re-test (later on 30 November)
+
+**Side-by-side check of the two models.** Fifteen requests were each read by the smaller model
+(`gpt-oss-20b`) and the larger (`gpt-oss-120b`), with the app's own checks applied afterwards, one run
+each. Judged on whether a cuisine was lost, a budget invented or an exclusion reversed:
+
+| | Smaller model | Larger model |
+|---|---|---|
+| Cuisine lost | 0 of 15 | 0 of 15 |
+| Exclusion reversed | 0 of 15 | 0 of 15 |
+| Stated dollar amount read | all 4 | all 4 |
+| Lesser slips | Tagged "up to $40 each" as a high budget; dropped the word "cheap" from one search; added "american" to the bagel search; missed "no all-you-can-eat" | Added "cafe" to the bagel search; left "up to 40 each" in one search; dropped "sushi" as a named dish; missed "no all-you-can-eat" |
+| Time to read a request | 0.24 to 0.59 s | 0.50 to 1.14 s |
+
+Neither model made a failure of the three serious kinds. Each made a few lesser slips, of similar weight.
+Request reading was returned to the smaller model; the larger one still writes the reasons.
+
+**Burst test repeated with the split** (one search, three together, six straight after):
+
+| Batch | Started together | Request read by the model | Fell back to keywords | Reasons written |
+|---|---|---|---|---|
+| 1 | 1 | 1 | 0 | 1 |
+| 2 | 3 | 3 | 0 | 3 |
+| 3 | 6 | 6 | 0 | 2 |
+
+All ten requests were read by the model, so no search fell back and the "simpler search" message did not
+appear. Cards were ready in 0.6 to 1.0 seconds. The reasons step still reached the larger model's limit:
+four of the last six searches got no written reasons and showed Google's description instead. So the
+split fixed the part that changes which restaurants are shown, and not the part that writes the one-line
+reason. About six searches a minute now get written reasons; beyond that the cards are complete but plainer.
