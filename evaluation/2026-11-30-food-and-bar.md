@@ -39,3 +39,7 @@ model's free per-minute limit was hit, and eight requests fell back to the simpl
 shown. Those eight were run again a minute later, one batch at a time, and are the results described above.
 
 The independent reviewer's scores (29 and 30 November) describe the version before this change.
+
+## Later the same day
+
+The preference became a rule of order: places that have the food and are a bar (or cafe) are shown before any place that only has the food, and food-only places fill the list only when fewer than three are both. The live check is recorded below.

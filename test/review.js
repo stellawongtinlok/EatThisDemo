@@ -24,6 +24,8 @@ assert.equal(out.cuisineMissing, true); assert.equal(out.top.length, 2, 'no veri
 out = rank([mk('plainbar', 'Cocktail bar', { relevance: 1 }), mk('steak', 'Steak house', { relevance: 0.2 }), mk('steakbar', 'Steak house', { types: 'steak_house bar', relevance: 0.2 })], { ...base, cuisines: ['Steakhouse'], kindPreferred: ['Bar or pub'] });
 assert.ok(!ids(out).includes('plainbar'), 'a bar with no evidence of steak is not shown for "steak at a bar"');
 assert.equal(ids(out)[0], 'steakbar', 'a steak house that is also a bar comes first');
+out = rank([mk('s1', 'Steak house', { rating: 4.9, relevance: 1 }), mk('s2', 'Steak house', { rating: 4.9, relevance: 1 }), mk('s3', 'Steak house', { rating: 4.9, relevance: 1 }), mk('b1', 'Steak house', { types: 'bar', rating: 4.0, relevance: 0 }), mk('b2', 'Steak house', { types: 'bar', rating: 4.0, relevance: 0 }), mk('b3', 'Steak house', { types: 'bar', rating: 4.0, relevance: 0 })], { ...base, cuisines: ['Steakhouse'], kindPreferred: ['Bar or pub'] });
+assert.deepEqual(ids(out).sort(), ['b1', 'b2', 'b3'], 'when three places have the food and are a bar, only those are shown');
 
 // 2. Known conflicting evidence beats everything else, including a strong memory.
 const rock = mk('rock', 'Middle Eastern', { description: 'Rock venue featuring underground and indie bands.', relevance: 1, rating: 4.9 });
