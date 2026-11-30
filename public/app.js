@@ -156,7 +156,9 @@
 
   function renderResults(data) {
     $('quote').textContent = `"${last.ask}"`;
-    $('navSub').textContent = `${last.when.text} · ${last.place.label} · ${last.party === 1 ? 'just you' : `${last.party} people`}`;
+    $('navSub').textContent = `${last.when.text} · ${last.place.label} · ${last.party === 1 ? 'just you' : `${last.party} people`}${data.travel === 'drive' ? ' · driving' : ''}`;
+    const n = data.results.length;
+    $('optionsLabel').textContent = n === 3 ? '3 options · enough to choose, not enough to agonise' : n === 0 ? 'No matches this time' : `${n} option${n === 1 ? '' : 's'} · fewer, but they fit`;
     const notice = [data.message, last.when.later ? 'These are the usual weekly hours. Holidays and special closures are not covered, so confirm nearer the date.' : null].filter(Boolean).join(' ');
     $('notice').hidden = !notice; $('notice').textContent = notice;
     $('cards').replaceChildren(...data.results.map(card));

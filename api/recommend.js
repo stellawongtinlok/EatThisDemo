@@ -59,7 +59,10 @@ module.exports = async (req, res) => {
   if (!/\d\s*(mi|mile|miles|km|kilomet|block)/.test(said)) q.radiusKm = null;
   q.cuisines = q.cuisines.filter((c) => said.includes(c.toLowerCase()) || (CUISINE_WORDS[c] || []).some((w) => said.includes(w)));
   // A kind of place the model missed ("cocktail bar", "cafe") is added from the request's own words.
-  for (const c of interpret(ask, party).cuisines) if ((c === 'Bar or pub' || c === 'Cafe') && !q.cuisines.includes(c)) q.cuisines.push(c);
+  const wanted = String(q.search || '').toLowerCase();
+  q.cuisines = q.cuisines.filter((c) => (c !== 'Bar or pub' && c !== 'Cafe') || !q.search || /\b(bar|pub|cafe|coffee)s?\b/.test(wanted));
+  if (/\b(bar|pub)s?\b/.test(wanted) && !q.cuisines.includes('Bar or pub')) q.cuisines.push('Bar or pub');
+  if (/\b(cafe|coffee shop)s?\b/.test(wanted) && !q.cuisines.includes('Cafe')) q.cuisines.push('Cafe');
   const visitor = String(b.visitor || '').slice(0, 64) || null;
   // Live data first. If Google is unavailable, over its daily limit or finds nothing, use the sample set.
   // How far to look: a distance stated in the request wins; otherwise it follows walking or driving.
@@ -67,7 +70,7 @@ module.exports = async (req, res) => {
   let source = sample;
   const live = async () => {
     if (!google.available()) return null;
-    try { const found = await google.getCandidates({ lat, lon, q, ask }); return found.length ? found : null; }
+    try { const found = await google.getCandidates({ lat, lon, q, ask }); return found; }
     catch (e) { model.data = `fallback (${e.message})`; return null; }
   };
   const [remembered, fromGoogle] = await Promise.all([memory.picksForTags(q, visitor), live()]);
@@ -119,12 +122,16 @@ module.exports = async (req, res) => {
   }));
 
   const notes = [];
-  if (results.length === 0) notes.push('Nothing open and close enough for that time. Try another area, time or a wider distance.');
+  if (results.length === 0) notes.push(candidates.length === 0
+    ? `We could not find ${q.cuisines.length ? `any ${q.cuisines.join(' or ')} places` : 'anything matching that'} within ${travel === 'drive' ? 'about 5 miles' : 'walking distance'}. Try a wider distance or a different ask.`
+    : 'Nothing open and close enough for that time. Try another area, time or a wider distance.');
   else if (results.length < 3) notes.push(`Only ${results.length} fit. We would rather show fewer than pad the list.`);
   if (ranked.cuisineMissing && results.length) notes.push(travel === 'walk' && !q.radiusKm
     ? `No ${q.cuisines.join(' or ')} places within walking distance are open at that time. Change Getting there to Driving or transit to look further. These are the nearest alternatives.`
     : `No ${q.cuisines.join(' or ')} places in range are open at that time. These are the nearest alternatives.`);
   if (source.name === 'sample' && google.available()) notes.push('Live search is not answering right now, so these come from our small backup list of 35 restaurants. Try again in a moment for the full choice.');
+  if (results.length && /\$\s?\d|\bunder \d|\d+\s?(dollars|bucks)/i.test(ask)) notes.push('Price ranges are Google\'s estimates per person, so we can\'t promise a meal fits an exact budget.');
+  if (results.length && party >= 6) notes.push(`We can't check that a place can seat ${party} together, so call ahead.`);
   if ((q.cannot || []).length && results.length) notes.push(`We can't check ${q.cannot.join(' or ')}, so call ahead.`);
   const message = notes.length ? notes.join(' ') : null;
 
@@ -142,6 +149,7 @@ module.exports = async (req, res) => {
     interpreted: { cuisines: q.cuisines, tags: q.tags, budget: q.budget, keywords: q.keywords, search: q.search || null, radius_km: q.radiusKm || null, reach_km: q.reachKm || null, cannot: q.cannot || [], method: q.method },
     model,
     results,
+    travel,
     shown: results.map((r) => r.id),
     memory_on: remembered.status === 'ok',
     memory_changed: ranked.memoryChanged,
