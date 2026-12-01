@@ -1,6 +1,6 @@
 # Eat This
 
-Type what you feel like eating and get three restaurants in Boston or Cambridge that are open at the time you chose and within reach, each with a one-line reason. Built by Stella Wong and Nick Whalen for MIT Sloan 15.071 "The AI Edge", Project 2.
+Type what you feel like eating and get up to three restaurants in Boston or Cambridge that are listed as open at the time you chose and within reach, each with a one-line reason. Built by Stella Wong and Nick Whalen for MIT Sloan 15.071 "The AI Edge", Project 2.
 
 Live: https://eatthisdemo.vercel.app
 
