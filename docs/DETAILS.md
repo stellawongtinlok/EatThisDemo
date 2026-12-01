@@ -60,6 +60,8 @@ Using the site is voluntary. When someone picks a restaurant or chooses none, on
 
 ## Limits
 
+- Specific dishes cannot be confirmed. The Places API returns no menus, so a dish matches only if a listing happens to mention it.
+- On Groq's free tier the reasons are written for about six searches a minute; beyond that the cards show Google's description. If the Places API quota runs out, the app falls back to the 35-restaurant sample and says so.
 - Opening hours and prices are whatever Google holds, which can be out of date, so the app tells users to check before going.
 - Places with no opening hours on Google are left out, since the app cannot confirm they are open.
 - Walking time is an estimate from straight-line distance, not a walking route.

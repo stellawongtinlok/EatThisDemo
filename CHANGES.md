@@ -1,8 +1,8 @@
-# Study version log
+# Change log
 
-The app is frozen for the classmate study at the head of the branch `study-v1`, which is not changed once the study starts unless a fix is logged below.
-Only blocking bugs may be fixed during the study. Each such change is recorded here with its date,
-the reason, and the commit, so that results before and after can be told apart.
+`study-v1` records the earlier independent retest. The planned classmate study did not run. See `main` for the submission and later changes.
+
+Each change is recorded with its date and reason, so that results before and after can be told apart.
 
 | Date | Tag or commit | Change | Reason |
 |---|---|---|---|

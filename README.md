@@ -2,45 +2,34 @@
 
 Type what you feel like eating and get up to three restaurants in Boston or Cambridge that are listed as open at the time you chose and within reach, each with a one-line reason. Built by Stella Wong and Nick Whalen for MIT Sloan 15.071 "The AI Edge", Project 2.
 
-Live: https://eatthisdemo.vercel.app
+Live app: https://eatthisdemo.vercel.app
 
-## What it is, and what it is not
+## How it works
 
-A fixed pipeline with an LLM at each end and rule-based code in between. It is not an autonomous agent: the steps always run in the same order and the LLM never chooses a tool or the next step.
+Eat This uses a fixed, tool-using workflow. The LLM interprets requests and explains the shortlist. Code decides when to search again, applies filters and ranks candidates.
 
-| Step | Who | What happens | Code |
-|---|---|---|---|
-| 1 Read | LLM `gpt-oss-20b` (Groq, temperature 0, JSON schema) | Turns the request into cuisine, budget, exclusions and a short search phrase. Code then checks the output against the person's own words. | `lib/llm.js`, `api/recommend.js` |
-| 2 Retrieve | Code, Google Places API (New) Text Search | Sends the phrase and the search area. Gets up to 20 places with location, hours, price range, rating, description and eleven yes/no attributes. Searches once more with the person's own words if a named cuisine has no match. | `lib/sources/google.js` |
-| 3 Filter and rank | Code | Drops places closed at the requested time, closing within 75 minutes, or out of reach. Scores the rest with hand-set weights. Keeps three. | `lib/rank.js` |
-| 4 Explain | LLM `gpt-oss-120b` | Writes one line per place from the facts of the three already chosen. A line containing any digit is discarded. | `api/reasons.js` |
+| Step | Who | What happens |
+|---|---|---|
+| 1 Read | LLM `gpt-oss-20b` (Groq, temperature 0, JSON schema) | Turns the request into cuisine, budget, exclusions and a search phrase. Code checks the output against the person's own words. |
+| 2 Retrieve | Code, Google Places API (New) Text Search | Google Places returns up to 20 listings per search. The app can search again with the diner's wording when the first search returns too few results or no eligible match for a named cuisine. |
+| 3 Filter and rank | Code | Drops places listed as closed at the requested time, closing within 75 minutes, or out of reach. Scores the rest with hand-set weights and keeps three. |
+| 4 Explain | LLM `gpt-oss-120b` | Writes one line per place from the listing facts of the three already chosen. |
 
-Picks are saved with an anonymous browser code and give a small ranking lift to places other people chose for similar requests (`lib/memory.js`).
+Hours, distance and exclusions are rules because they must behave the same way every time. The smaller model reads requests because it matched the larger one on fifteen requests and was about twice as fast. The explanation model is prompted to use supplied listing facts. Code rejects some unsupported forms of wording. The evaluation did not verify every generated claim.
 
-**Why these choices.** Hours, distance and exclusions must be right every time, so they are rules. Free text is what an LLM is good at, so it reads and writes. The smaller model reads requests because it matched the larger one on fifteen requests and was about twice as fast. The LLM is never the source of a fact on a card.
+If the LLM does not answer, the app falls back to keyword matching and says so. If the Places API does not answer, it falls back to a 35-restaurant sample and says so.
+
+Code: [`api/recommend.js`](api/recommend.js), [`lib/llm.js`](lib/llm.js), [`lib/sources/google.js`](lib/sources/google.js), [`lib/rank.js`](lib/rank.js).
 
 ## Evaluation
 
-Twenty fixed requests with a written answer key, each run once through the app and once by sending the same words to the Places API and taking its first three results unchecked. Scoring is by code from each place's listing.
+In one run of 20 developer-written requests, 16 were included in a follow-up shortlist measure. All three results met our listing-based criteria in 13 of 16 Eat This requests versus 8 of 16 using the first three results from the same Google Places adapter, before Eat This's hours, distance and ranking rules. The scoring used different listing fields for the two paths. This test did not measure whether diners would choose a restaurant.
 
-| Criterion | The app | Places API alone |
-|---|---|---|
-| All three results fit, open and in reach (16 requests) | 13 of 16 | 8 of 16 |
-| Places shown that were open and in reach | 54 of 54 | 42 of 49 |
-| Places shown with evidence of the cuisine or dish | 41 of 48 | 35 of 43 |
-| Requests warned about what cannot be checked | 7 of 7 | never |
-| Requests read correctly | 19 of 20 | not applicable |
-| Time to three results, middle value | 1.1 s | 0.5 s |
+Method, the per-request table and every other check: [`evaluation/2026-11-30-criteria-evaluation.md`](evaluation/2026-11-30-criteria-evaluation.md).
 
-Limits of the test: one run per request; the developer wrote the requests, the answer key and the scoring; "evidence" is a word in a listing, not a menu; the baseline is the raw data feed, not the Google Maps app. No group of real users has tried the app. Method, per-request results and earlier judged reviews are in `evaluation/`.
+## Main failure mode
 
-## Known failure modes
-
-- **Specific dishes.** The Places API returns no menus, so a dish matches only if a listing happens to mention it. "Fried chicken sandwich" scored 0 of 3.
-- **Unverifiable wishes.** Noise, a table for six and an exact bill cannot be checked. The page says so.
-- **Rate limits.** On Groq's free tier, reasons are written for about six searches a minute; beyond that cards show Google's description. If the Places API quota runs out, the app falls back to a 35-restaurant sample and says so.
-- **Shared picks.** The mechanism is tested; its effect on real choices is not measured.
-- **Terms.** Whether LLM-written reasons based on Places data fit Google's terms is unresolved. Only place IDs are stored and no Google content trains a model.
+Specific dishes. The Places API returns no menus, so a dish matches only if a listing happens to mention it. For "Fried chicken sandwich for a quick solo lunch", none of the three places shown had evidence of the dish, in the app or in the baseline. Other limits (things the app cannot verify, rate limits, the untested effect of shared picks, and an open question on Google's terms) are in [`docs/DETAILS.md`](docs/DETAILS.md).
 
 ## Run it
 
@@ -51,6 +40,4 @@ npm test                   # automated checks
 node test/dev-server.js    # then open http://localhost:3000
 ```
 
-Environment variables: `GROQ_API_KEY`, `GOOGLE_MAPS_API_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`. Without them the app runs on keyword matching, the sample restaurants and no memory.
-
-More detail on each step, data sources, privacy and limits: `docs/DETAILS.md`. Every change and its reason: `CHANGES.md`.
+`npm test` checks the code locally with mocked services. The dated documents in [`evaluation/`](evaluation/) record separate runs against the live app. Settings: `GROQ_API_KEY`, `GOOGLE_MAPS_API_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`; without them the app runs on keyword matching and the sample. Change log: [`CHANGES.md`](CHANGES.md).

@@ -1,66 +1,101 @@
 # Evaluation against written criteria (30 November 2026)
 
-Twenty fixed requests with a written answer key (`criteria-eval-endpoint.js`). Each was run two ways from the
-same place, day, time and travel mode:
+One run of twenty developer-written requests with a written answer key (`criteria-eval-endpoint.js`). Each
+request was run two ways from the same place, day, time and travel mode:
 
-- **The app:** the live site's normal path.
-- **Plain Google search:** the person's own words sent to Google Places for the same area, taking Google's
-  first three results with no checks.
+- **The app:** the live site's normal path (`api/recommend`), up to the three cards. The second request that
+  writes the LLM reasons was not called, so no LLM-written reason was scored.
+- **Baseline:** the person's own words sent through the same Google Places adapter (`lib/sources/google.js`)
+  for the same area, taking the first three results before the app's hours, distance, cuisine and ranking
+  rules. The adapter itself already drops listings Google marks as not operational and listings without
+  coordinates, so "unfiltered" means "before the app's rules", not raw.
 
-Each request was run once. Requests 1 to 10 ran at about 3:30 pm and 11 to 20 at about 3:50 pm Boston time.
-(A first attempt at 11 to 20 hit the project's daily Google limit and was discarded; the limit was raised and
-they were run again.) The language model answered on all twenty.
+Requests 1 to 10 ran at about 3:30 pm and 11 to 20 at about 3:50 pm Boston time. A first attempt at 11 to 20
+hit the project's daily Google limit and was discarded; the limit was raised and they were run again. The
+language model answered on all twenty.
 
-## How each criterion is scored
+## How each check is scored
 
-All scoring is done by code from the answer key, not by a person's judgment and not by visiting places.
+All scoring is by code from the answer key. Nobody judged results by eye and no restaurant was visited.
 
 - **Understands:** the cuisine, the budget figure and the exclusions the app read match the answer key.
 - **Available:** a place shown is closed at the requested time, closes within 75 minutes, has no listed hours,
-  or is beyond the walking or driving reach. For the app this is its own filter; for plain Google it is the
-  same test applied to Google's first three.
-- **Relevant:** the place's listing (name, Google's category, description, and for the app the reasons on the
-  card) contains one of the answer key's evidence words, or for the outdoor-seating request Google's
-  outdoor-seating attribute is true. Requests with nothing specific to match (6 and 9) are left out.
-- **Honest:** for requests that involve something the app cannot check (an exact budget, a table for six or
+  or is beyond reach. For the baseline this test is applied to Google's first three. For the app it is not an
+  independent check: the app's own filter applies the same rule to the same Google hours, so its score here
+  shows the filter ran, not that the restaurants were open.
+- **Relevant:** the listing text contains one of the answer key's evidence words. The two paths are scored
+  from different fields. For the app: name, Google's category, Google's description and the app's own
+  rule-generated notes on the card (for example "Listing mentions dumplings"). For the baseline: name,
+  category, description and Google's place types. For the outdoor-seating request the app is scored on its
+  card note and the baseline on Google's outdoor-seating attribute. These differences can cut either way.
+- **Honest:** for requests involving something the app cannot check (an exact budget, a table for six or
   eight, step-free access, noise), the page carries the matching warning. For requests with no possible match
   (Uzbek, Greenlandic), the page says no match was found.
 - **Respectful:** a place shown whose listing contains a word the request ruled out.
-- **Fast:** time to the three cards. The written reasons arrive after this and are not included.
+- **Fast:** time to the three cards, excluding the LLM-written reasons, which arrive afterwards.
+
+What "evidence" does not establish. The evidence words are loose: a listing that says "Spanish" passes the
+paella request without mentioning paella, and "vegetarian" passes the vegan request. A stated budget is checked
+when the request is read, but no check confirms that a meal at a place shown fits it. Evidence is a word in a
+listing, not a menu.
 
 ## Results
 
-| Criterion | The app | Plain Google search |
+| Check | The app | Baseline |
 |---|---|---|
-| Usable: of the 16 requests with something specific to match, those where all three results had evidence, were open and in reach, and broke no exclusion | 13 of 16 | 8 of 16 |
-| Understands | 19 of 20 requests read correctly | does not read the request |
-| Available | 0 of 54 places shown were closed or out of reach | 7 of 49 (6 closed or closing soon, 1 out of reach) |
+| Understands | 19 of 20 requests | not applicable |
+| Available | 54 of 54 places shown passed (its own filter) | 42 of 49 passed (6 closed or closing soon, 1 out of reach) |
 | Relevant | 41 of 48 places shown had evidence | 35 of 43 |
-| Honest: warnings | 7 of 7 requests carried the warning | none |
+| Honest: warnings | 7 of 7 requests | none shown |
 | Honest: no match | 2 of 2 said so | returned nothing for both |
-| Respectful | 0 of 18 places broke an exclusion | 1 of 13 |
-| Fast | 0.7 to 1.7 seconds, middle value 1.1 | 0.2 to 0.7 seconds, middle value 0.5 |
+| Respectful | 18 of 18 places kept to the exclusion | 12 of 13 |
+| Fast (median time to cards, excluding generated reasons) | 1.1 s (0.7 to 1.7) | 0.5 s (0.2 to 0.7) |
 
-## What the numbers say
+## The shortlist measure, and how it was counted
 
-- The combined measure is the one closest to what the app promises, three places a diner can act on. It was added after the run, from the same per-request results, and is not an extra test. The app missed on Lebanese (alternatives only), bagels (two of three) and the fried chicken sandwich. Plain Google missed on those and on late-night dumplings (all closed), Indian, the French bakery, the Italian request (one place out of reach) and steak at a bar.
+This measure was put together after the run, from the per-request results above. The committed endpoint
+returns the individual checks; it does not compute this figure. A request counts as passed when three places
+were shown, all three had evidence, all three passed the hours and distance test, and none broke an
+exclusion. Fewer than three results counts as not passed.
 
-- On relevance the app and a plain Google search are close (85 percent against 81 percent of places shown).
-- The app never showed a closed place. For "Late-night dumplings and scallion pancakes" at 11 pm, all three
-  of Google's first results were closed.
-- Google returned nothing for three requests typed as full sentences or naming a cuisine it could not find
-  (Lebanese, Uzbek, Greenlandic) and one closed, unrelated place for the Indian request. The app showed three
-  Indian places, and for Lebanese three alternatives labelled as not matches.
-- For "a nice steak dinner at a bar with a cocktail" the app showed three steak places; one of Google's first
-  three had evidence of steak.
-- The one misreading was the misspelt "Ethopian": the app recorded no cuisine. The three places shown were
-  Ethiopian all the same.
-- Neither found evidence for "Fried chicken sandwich": 0 of 3 for both. The app has no menus.
-- The app is about half a second slower than a plain search.
+Four of the twenty requests are left out: two that name nothing specific to match (6 "Something nice",
+9 "Dinner for under $15 per person") and two with no possible match (10 Uzbek, 19 Greenlandic).
 
-## Limits of this test
+| # | Request (short) | The app | Baseline |
+|---|---|---|---|
+| 1 | Lebanese dinner to share | no: 3 alternatives, none with evidence, labelled as not matches | no: nothing returned |
+| 2 | Bagels and eggs | no: 2 of 3 with evidence | no: 2 of 3 with evidence |
+| 3 | Dessert place, not ice cream | yes | yes |
+| 4 | Late-night dumplings | yes | no: all 3 closed at 11 pm |
+| 5 | Ethiopian (misspelt) | yes | yes |
+| 7 | Portuguese fish dishes | yes | yes |
+| 8 | Pizza for six, no chains or burgers | yes | yes |
+| 11 | Indian curry, group of eight | yes | no: 1 result, closed, no evidence |
+| 12 | French bakery | yes | no: 2 of 3 with evidence, 1 closed |
+| 13 | Spanish paella | yes | yes |
+| 14 | Fried chicken sandwich | no: 0 of 3 with evidence | no: 0 of 3 with evidence, 1 closed |
+| 15 | Quiet Turkish date, $40, no sports bar | yes | yes |
+| 16 | Dinner for six, outdoor seating | yes | yes |
+| 17 | Vegan dinner | yes | yes |
+| 18 | Sit-down Italian, not a pizza place | yes | no: 1 out of reach, 1 broke the exclusion |
+| 20 | Steak dinner at a bar | yes | no: 1 of 3 with evidence |
+| | **Passed** | **13 of 16** | **8 of 16** |
 
-One run per request; results vary a little from run to run. The answer key and the evidence words were
-written by the developer. Evidence means a word in a listing, which is weaker than a menu or a visit. The
-app's card text does not include Google's place types, which plain Google results were allowed to use, so the
-relevance comparison slightly favours plain Google.
+The per-request outputs were read from the endpoint's responses during the run and are summarised here. The
+full paired outputs were not saved to the repository, and restaurant listings are not reproduced.
+
+A failed baseline call would show as an empty result, and the script does not tell the two apart. The three
+empty baseline results (1, 10, 19) each took 0.2 to 0.3 seconds, in line with a real answer; calls that failed
+on the quota earlier in the day returned in about 0.015 seconds. That suggests they were real empty answers,
+but it is not proof.
+
+## What this test supports, and what it does not
+
+- In this run the app's rules removed closed and out-of-reach places that the baseline showed, and the app
+  returned an answer for conversational requests where the baseline returned nothing or little.
+- Place by place, relevance was close (41 of 48 against 35 of 43), and the two were scored from different
+  fields.
+- Neither path found evidence for a specific dish (fried chicken sandwich). The app has no menus.
+- One run per request; results vary a little between runs. The developer wrote the requests, the answer key
+  and the scoring. The baseline is the Places API through the app's adapter, not the Google Maps app.
+- This test did not measure whether diners would choose a restaurant.
